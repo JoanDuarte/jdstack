@@ -8,11 +8,21 @@ Forked from [`backnotprop/pstack`](https://github.com/backnotprop/pstack) (the s
 
 ### Claude Code, Codex, Antigravity (standalone skills)
 
-Install any or all skills via the [`skills` CLI](https://skills.sh):
+Install all skills into a project non-interactively via the [`skills` CLI](https://skills.sh):
 
 ```bash
-npx skills add JoanDuarte/jdstack
+npx -y skills add JoanDuarte/jdstack -s '*' -a claude-code -a codex -a antigravity -y --no-telemetry
 ```
+
+- Pass `-y` to `npx` so `npx` does not pause on its own package-download prompt in scripts or agent shells.
+- Use explicit `-a` flags instead of `--all`: `--all` expands to `--agent '*'` and populates skill directories for every agent the `skills` CLI supports, whereas explicit `-a` targets only the harnesses you use (`.agents/skills` and `.claude/skills`).
+- Omit `-s '*' -y` for interactive selection, or pass `-g` for a global user-level install.
+- Includes the installable [`orca-harness`](./skills/orca-harness/SKILL.md) skill, so Orca support is carried into target repos automatically without manual vendoring.
+
+### JS/TS repository notes
+
+- Ignore `.agents/skills` and `.claude/skills` in linters and test runners (such as `oxlint`, `eslint`, and `vitest`), since installed skills include helper scripts and TypeScript test files.
+- [`statechart`](./skills/statechart/SKILL.md) bundles a large TLA+/Lean test corpus (~5.4 MB). If formal verification is not needed, exclude it during install with `--exclude statechart` or remove the installed `statechart` directory afterward.
 
 ### Antigravity (plugin)
 
@@ -25,7 +35,7 @@ agy plugin install https://github.com/JoanDuarte/jdstack
 See the harness adapters for tool and path mappings:
 - [Claude Code adapter](./docs/harness/claude-code.md)
 - [Antigravity adapter](./docs/harness/antigravity.md)
-- [Orca adapter](./docs/harness/orca.md) (layers on top of Claude Code, Codex, or Antigravity when running inside Orca)
+- [Orca adapter](./docs/harness/orca.md) (also packaged as the [`orca-harness`](./skills/orca-harness/SKILL.md) skill; layers on top of Claude Code, Codex, or Antigravity when running inside Orca)
 
 ## Quick start
 
@@ -37,7 +47,7 @@ See the harness adapters for tool and path mappings:
 
 | Path | Contents |
 | --- | --- |
-| [`skills/`](./skills/) | 60 Agent Skills: 36 workflow/utility skills (including [`poteto-mode`](./skills/poteto-mode/SKILL.md) with 22 [playbooks](./skills/poteto-mode/playbooks/)) and 24 `principle-*` skills. |
+| [`skills/`](./skills/) | 61 Agent Skills: 36 workflow/utility skills (including [`poteto-mode`](./skills/poteto-mode/SKILL.md) with 22 [playbooks](./skills/poteto-mode/playbooks/)), 24 `principle-*` skills, and the [`orca-harness`](./skills/orca-harness/SKILL.md) adapter skill. |
 | [`agents/`](./agents/) | `poteto-agent` and `comment-sicko` subagent definitions. |
 | [`docs/`](./docs/) | 10-part [guide](./docs/guide/README.md) and harness adapters (`claude-code.md`, `antigravity.md`, `orca.md`). |
 | [`automations/benny/`](./automations/benny/) | Upstream dormant Cursor automation pack (kept untouched). |

@@ -2,6 +2,8 @@
 
 Orca is an orchestration layer above Claude Code, Codex, Antigravity, and other agent harnesses. When running inside Orca, read this file once per session on top of your underlying harness adapter ([`claude-code.md`](./claude-code.md) or [`antigravity.md`](./antigravity.md)). Keep the underlying adapter for harness-local tool names, model rules, and skill paths, and use this file wherever Orca provides multi-vendor orchestration, verification surfaces, automations, visuals, or workspace tools. Outside Orca, ignore this file.
 
+> Packaged as the self-contained [`orca-harness`](../../skills/orca-harness/SKILL.md) skill so `npx -y skills add JoanDuarte/jdstack` carries Orca support into target repos automatically. Keep this document and [`skills/orca-harness/SKILL.md`](../../skills/orca-harness/SKILL.md) in sync.
+
 ## Detection and CLI resolution
 
 This adapter applies when Orca launched the session (`ORCA_CLI_COMMAND`, `ORCA_AGENT_SESSION_ID`, or `ORCA_TERMINAL_HANDLE` is set) and the Orca runtime is reachable. Resolve the CLI executable once and reuse it for every command:
