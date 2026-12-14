@@ -25,6 +25,7 @@ agy plugin install https://github.com/JoanDuarte/jdstack
 See the harness adapters for tool and path mappings:
 - [Claude Code adapter](./docs/harness/claude-code.md)
 - [Antigravity adapter](./docs/harness/antigravity.md)
+- [Orca adapter](./docs/harness/orca.md) (layers on top of Claude Code, Codex, or Antigravity when running inside Orca)
 
 ## Quick start
 
@@ -38,7 +39,7 @@ See the harness adapters for tool and path mappings:
 | --- | --- |
 | [`skills/`](./skills/) | 60 Agent Skills: 36 workflow/utility skills (including [`poteto-mode`](./skills/poteto-mode/SKILL.md) with 22 [playbooks](./skills/poteto-mode/playbooks/)) and 24 `principle-*` skills. |
 | [`agents/`](./agents/) | `poteto-agent` and `comment-sicko` subagent definitions. |
-| [`docs/`](./docs/) | 10-part [guide](./docs/guide/README.md) and harness adapters (`claude-code.md`, `antigravity.md`). |
+| [`docs/`](./docs/) | 10-part [guide](./docs/guide/README.md) and harness adapters (`claude-code.md`, `antigravity.md`, `orca.md`). |
 | [`automations/benny/`](./automations/benny/) | Upstream dormant Cursor automation pack (kept untouched). |
 | [`mirror-assets/codex-policy.py`](./mirror-assets/codex-policy.py) | Sync helper that generates `agents/openai.yaml` (`allow_implicit_invocation: false`) for explicit-only skills in Codex. |
 | [`plugin.json`](./plugin.json) | Antigravity plugin manifest. |
