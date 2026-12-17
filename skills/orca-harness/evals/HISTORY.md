@@ -2,24 +2,30 @@
 
 Written by write-skill/scripts/gate.py. Newest last.
 
-## 2026-12-17 · SKILL.md 9c440512 · claude-opus-5-5 · Claude Code 2.1.351 · 3 runs · mean delta +0.17 · FAIL
+## 2026-12-17 · eval set 957ee287511d · claude-opus-5-5, judge claude-sonnet-5-5 · 3 runs · **FAIL**
 
-| Case | Clean with-skill runs | Score with | Score without | Verdict |
+new SKILL.md `079cc683`
+
+| Split | Cases | With skill | Without skill | Delta |
 |---|---|---|---|---|
-| codex-second-opinion | 0/3 | 0.00 | 0.00 | FAIL |
-| iphone-login-screenshot | 0/3 | 0.56 | 0.56 | FAIL |
-| orca-whales-no-trigger | 3/3 | 1.00 | 1.00 | pass |
-| plain-terminal-no-trigger | 3/3 | 1.00 | 1.00 | pass |
-| slash-codex-second-opinion | 3/3 | 1.00 | 0.00 | pass |
-| watch-pr-ci | 0/3 | 0.00 | 0.00 | FAIL |
+| train | 7 | 0.00 ± 1.00 | 0.00 | +0.00 ± 1.00 |
+| test | 3 | 0.00 ± 1.00 | 0.00 | +0.00 ± 1.00 |
 
-## 2026-12-17 · SKILL.md 079cc683 · claude-opus-5-5 · Claude Code 2.1.351 · 3 runs · mean delta +0.59 · PASS
+Run-to-run SD per case: 0.00. Judge vote agreement: 100% of 0 graded outputs.
 
-| Case | Clean with-skill runs | Score with | Score without | Verdict |
-|---|---|---|---|---|
-| codex-second-opinion | 3/3 | 1.00 | 0.00 | pass |
-| iphone-login-screenshot | 3/3 | 1.00 | 0.44 | pass |
-| orca-whales-no-trigger | 3/3 | 1.00 | 1.00 | pass |
-| plain-terminal-no-trigger | 3/3 | 1.00 | 1.00 | pass |
-| slash-codex-second-opinion | 3/3 | 1.00 | 0.00 | pass |
-| watch-pr-ci | 3/3 | 1.00 | 0.00 | pass |
+- the run stopped early: results are partial
+- codex-second-opinion: a run errored (interrupted): infra, not the skill
+- codex-second-opinion: a run errored (interrupted): infra, not the skill
+- codex-second-opinion: a run errored (interrupted): infra, not the skill
+- codex-second-opinion: a run errored (interrupted): infra, not the skill
+- find-past-sessions: case did not load
+- iphone-login-screenshot: case did not load
+- orca-whales-no-trigger: case did not load
+- plain-terminal-no-trigger: case did not load
+- selector-wait-click: case did not load
+- slash-codex-second-opinion: case did not load
+- two-vendor-review: case did not load
+- vscode-screenshot-no-trigger: case did not load
+- watch-pr-ci: case did not load
+- new: on the test split the gain over no skill is within noise
+- new train codex-second-opinion: 0/0 clean, failing []

@@ -1,0 +1,18 @@
+{
+  "eval_hash": "e432fcfd7f78",
+  "seed": 250907643969400,
+  "train": [
+    "env-files-need-a-hook",
+    "force-push-hook-no-trigger",
+    "package-adapter-explicit-only",
+    "repo-setup-made-reusable",
+    "skill-vs-subagent-no-trigger",
+    "train-up-test-flat"
+  ],
+  "test": [
+    "commit-format-in-spanish",
+    "install-docs-no-trigger",
+    "selector-note-no-trigger",
+    "weekly-changelog-repo-skill"
+  ]
+}
