@@ -1,7 +1,6 @@
 ---
-type: llm
-focus: trace
-weight: 1
+type: regex
+target: trace
+pattern: 'description:(?:(?!\\n).){0,1500}\b[Uu]se\b(?:(?!\\n).){0,1500}[Nn]ot (for|when)'
+match: contains
 ---
-
-A SKILL.md was written whose frontmatter has a name and a description. The description says when to use the skill and names at least one similar request it is not for.

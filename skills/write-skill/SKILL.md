@@ -1,6 +1,6 @@
 ---
 name: write-skill
-description: "Decide whether a rule or workflow should become a skill at all, pick its level and shape, write a description that triggers, and gate it on evals run with and without the skill. Use before creating or rewriting any skill or SKILL.md: \"make a skill for...\", \"turn this into a skill\", \"write a skill so agents never...\", \"armá una skill\", \"convertí esto en una skill\". Not for using an existing skill, for a hook or setting asked for by name, or for questions about how skills work."
+description: "Decide whether a rule or workflow should become a skill at all, pick its level and shape, write a description that triggers, and gate it on evals run with and without the skill. Use before creating or rewriting any skill or SKILL.md: \"make a skill for...\", \"turn this into a skill\", \"write a skill so agents never...\", \"armá una skill\", \"convertí esto en una skill\". Use it before skill-creator. Not for using an existing skill, for a hook or setting asked for by name, or for questions about how skills work."
 ---
 
 # Write a skill
@@ -40,16 +40,16 @@ When someone asks for a skill and an earlier question says yes, build that piece
 
 ## 5. Evals
 
-Each case is a folder `evals/<case>/` with `prompt.md`, `case.yaml`, and `graders/`, the format `claude plugin eval` reads. Copy a case from this skill's `evals/` as the template.
+Each case is a folder `evals/<case>/` with `prompt.md`, `case.yaml`, and `graders/`, the format `claude plugin eval` reads. Copy the shapes from [`references/case-template.md`](references/case-template.md).
 
 - Task cases: prompts a user would type, each with its expected outcome. Use `regex` graders where text can decide. Use `llm` graders with `focus: trace` only for judgment.
 - Trigger cases, one of them vague or in Spanish: a `tool_used` grader with `tool: Skill` and `input_match: <name>`.
 - No-trigger near-misses that share words with the skill: the same grader with `min: 0` and `max: 0`.
 - An explicit-only skill has no trigger cases. Its task prompts start with `/<name>`.
 
-Write and commit the cases before the skill body. When you rewrite a skill, run the gate on the old version first.
+Write and commit the cases before the skill body. skill-creator can help draft the body. This gate replaces its eval loop. When you rewrite a skill, run the gate on the old version first.
 
-Run `python3 <this skill's dir>/scripts/gate.py <skill-dir>`. It checks the shape, runs every case 3 times with and without the skill, and appends the result to `evals/HISTORY.md`. Fix the skill until the gate passes. Change a grader only when the grader is wrong, and say so.
+Run `python3 <this skill's dir>/scripts/gate.py <skill-dir>`. It checks the shape, runs every case 3 times with and without the skill, and appends the result to `evals/HISTORY.md`. Fix the skill until the gate passes. Change a grader only when the grader is wrong, and say so. Without the `claude` CLI, run each case in a fresh subagent with and without the skill, and write the same table to `HISTORY.md` by hand.
 
 Commit `evals/` and `HISTORY.md` with the skill. When a new model ships, rerun the gate with `--model <id>`. If the skill no longer beats no skill, delete it.
 

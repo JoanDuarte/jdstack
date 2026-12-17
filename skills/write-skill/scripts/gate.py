@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run a skill's evals with and without the skill, gate them, and log the result.
 
-Usage: python3 gate.py <skill-dir> [--model <id>] [--runs <n>]
+Usage: python3 gate.py <skill-dir> [--model <id>] [--runs <n>] [--keep-temp]
 
 First checks the shape: frontmatter name equals the folder name, a description,
 SKILL.md at most 100 lines, at least 2 task cases, and, unless the skill is
@@ -61,6 +61,7 @@ def main() -> int:
     ap.add_argument("skill_dir", type=pathlib.Path)
     ap.add_argument("--model", default="claude-opus-5-5")
     ap.add_argument("--runs", type=int, default=3)
+    ap.add_argument("--keep-temp", action="store_true", help="keep run traces to audit them")
     args = ap.parse_args()
     skill = args.skill_dir.resolve()
     cases = sorted(p.parent.name for p in (skill / "evals").glob("*/prompt.md"))
@@ -78,8 +79,10 @@ def main() -> int:
         "--trust-plugin", "--no-publish", "--threshold", "0",
         "--output-dir", str(out), "--report", str(out / "report.html"),
         "--json", str(out / "result.json"),
-    ]
-    subprocess.run(cmd, check=True)
+    ] + ["--keep-temp"] * args.keep_temp
+    subprocess.run(cmd)
+    if not (out / "result.json").exists():
+        sys.exit("FAIL claude plugin eval wrote no result")
     result = json.loads((out / "result.json").read_text(encoding="utf-8"))
 
     problems = []
@@ -88,7 +91,10 @@ def main() -> int:
     rows = []
     for c in result["cases"]:
         with_runs = c["arms"].get("with", [])
-        clean = sum(all(g["passed"] for g in r["graders"]) for r in with_runs)
+        clean = sum(
+            r["error"] is None and r["graders"] and all(g["passed"] for g in r["graders"])
+            for r in with_runs
+        )
         agg = c["aggregates"]
         verdict = "pass" if clean * 2 > len(with_runs) else "FAIL"
         if verdict == "FAIL":
@@ -98,6 +104,8 @@ def main() -> int:
             f"| {c['name']} | {clean}/{len(with_runs)} | "
             f"{agg['score']:.2f} | {agg.get('scoreWithout', 0):.2f} | {verdict} |"
         )
+    if result["partial"]:
+        problems.append("the run stopped early: results are partial")
     delta = result["aggregates"].get("meanDelta", 0)
     if delta <= 0:
         problems.append(f"mean delta {delta:.2f}: the skill does not beat no skill")
