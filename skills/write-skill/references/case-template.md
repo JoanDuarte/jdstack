@@ -2,10 +2,11 @@
 
 One case is one folder, `evals/<case-name>/`, named in lowercase with hyphens after what it checks. `claude plugin eval` reads this layout.
 
-`prompt.md`: run settings, then the prompt exactly as a user types it.
+`prompt.md`: run settings, then the prompt exactly as a user types it. The first tag names the source: `source-transcript`, `source-bug-report`, `source-hand`, or `source-synthetic`.
 
 ```markdown
 ---
+tags: [source-transcript]
 max_turns: 30
 timeout_seconds: 600
 allowed_tools: [Read, Glob, Grep, Skill, Write, Edit]
@@ -35,7 +36,7 @@ match: contains
 ---
 ```
 
-A judgment, checked by a model that reads the whole run:
+A judgment, checked by a model that reads the whole run. Write one claim that is true or false, never a scale:
 
 ```markdown
 ---
@@ -67,4 +68,12 @@ input_match: <skill-name>
 min: 0
 max: 0
 ---
+```
+
+Input files go in the case's `files/` folder. Add this `place-files.sh` next to `prompt.md` and name it in `case.yaml` under `context: scaffold_script: place-files.sh`:
+
+```bash
+#!/usr/bin/env bash
+set -eu
+cp -R "$(dirname "$0")/files/." .
 ```
