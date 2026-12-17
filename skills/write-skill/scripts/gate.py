@@ -3,7 +3,10 @@
 
 Usage: python3 gate.py <skill-dir> [--model <id>] [--runs <n>]
 
-Runs `claude plugin eval` on <skill-dir>/evals, then passes only if:
+First checks the shape: frontmatter name equals the folder name, a description,
+SKILL.md at most 100 lines, at least 2 task cases, and, unless the skill is
+explicit-only, at least 2 trigger and 2 no-trigger cases. Then runs
+`claude plugin eval` on <skill-dir>/evals and passes only if:
   1. every case folder loaded (the CLI skips a broken case with only a warning),
   2. each case passes every grader, trigger checks included, in a majority of
      the with-skill runs,
@@ -16,9 +19,41 @@ import datetime
 import hashlib
 import json
 import pathlib
+import re
 import subprocess
 import sys
 import tempfile
+
+
+def shape_problems(skill: pathlib.Path, cases: list) -> list:
+    text = (skill / "SKILL.md").read_text(encoding="utf-8")
+    front = text.split("---")[1] if text.startswith("---") else ""
+    problems = []
+    if not re.search(rf"^name: *{re.escape(skill.name)} *$", front, re.M):
+        problems.append(f"frontmatter name must be the folder name, {skill.name}")
+    if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", skill.name):
+        problems.append("folder name must be lowercase words joined by hyphens")
+    if not re.search(r"^description: *\S", front, re.M):
+        problems.append("frontmatter needs a description")
+    if len(text.splitlines()) > 100:
+        problems.append("SKILL.md is over 100 lines: move long material to references/")
+    kinds = {"task": 0, "trigger": 0, "no-trigger": 0}
+    for case in cases:
+        graders = [g.read_text(encoding="utf-8") for g in (skill / "evals" / case / "graders").glob("*.md")]
+        fires = [g for g in graders if "type: tool_used" in g and f"input_match: {skill.name}" in g]
+        if any("max: 0" in g for g in fires):
+            kinds["no-trigger"] += 1
+        elif fires:
+            kinds["trigger"] += 1
+        if len(graders) > len(fires):
+            kinds["task"] += 1
+    if kinds["task"] < 2:
+        problems.append("need at least 2 task cases with graders on the result")
+    if "disable-model-invocation: true" not in front:
+        for kind in ("trigger", "no-trigger"):
+            if kinds[kind] < 2:
+                problems.append(f"need at least 2 {kind} cases (tool_used Skill, input_match: {skill.name})")
+    return problems
 
 
 def main() -> int:
@@ -31,6 +66,9 @@ def main() -> int:
     cases = sorted(p.parent.name for p in (skill / "evals").glob("*/prompt.md"))
     if not cases:
         sys.exit(f"no eval cases in {skill}/evals")
+    shape = shape_problems(skill, cases)
+    if shape:
+        sys.exit("\n".join(f"FAIL {p}" for p in shape))
 
     out = pathlib.Path(tempfile.mkdtemp(prefix="skill-gate-"))
     cmd = [
