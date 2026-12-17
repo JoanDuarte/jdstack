@@ -13,6 +13,7 @@ Appends one row per case to <skill-dir>/evals/HISTORY.md. Exits 1 on failure.
 
 import argparse
 import datetime
+import hashlib
 import json
 import pathlib
 import subprocess
@@ -70,9 +71,10 @@ def main() -> int:
             encoding="utf-8",
         )
     day = datetime.date.today().isoformat()
+    version = hashlib.sha256((skill / "SKILL.md").read_bytes()).hexdigest()[:8]
     with history.open("a", encoding="utf-8") as f:
         f.write(
-            f"\n## {day} · {args.model} · Claude Code {result['claudeVersion']} · "
+            f"\n## {day} · SKILL.md {version} · {args.model} · Claude Code {result['claudeVersion']} · "
             f"{args.runs} runs · mean delta {delta:+.2f} · "
             f"{'PASS' if not problems else 'FAIL'}\n\n"
             "| Case | Clean with-skill runs | Score with | Score without | Verdict |\n"
