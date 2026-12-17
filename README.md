@@ -42,12 +42,13 @@ See the harness adapters for tool and path mappings:
 1. Run [`setup-pstack`](./skills/setup-pstack/SKILL.md) to configure model preferences for your harness.
 2. Start non-trivial tasks with [`poteto-mode`](./skills/poteto-mode/SKILL.md) (routes across 22 engineering playbooks) or ask [`poteto-help`](./skills/poteto-help/SKILL.md) which skill fits.
 3. Read the [usage guide](./docs/guide/README.md) for walkthroughs and examples.
+4. Write or rewrite a skill with [`write-skill`](./skills/write-skill/SKILL.md). A skill counts as done only when its evals, kept in its `evals/` folder, pass with and without it.
 
 ## Structure
 
 | Path | Contents |
 | --- | --- |
-| [`skills/`](./skills/) | 61 Agent Skills: 36 workflow/utility skills (including [`poteto-mode`](./skills/poteto-mode/SKILL.md) with 22 [playbooks](./skills/poteto-mode/playbooks/)), 24 `principle-*` skills, and the [`orca-harness`](./skills/orca-harness/SKILL.md) adapter skill. |
+| [`skills/`](./skills/) | 62 Agent Skills: 37 workflow/utility skills (including [`poteto-mode`](./skills/poteto-mode/SKILL.md) with 22 [playbooks](./skills/poteto-mode/playbooks/)), 24 `principle-*` skills, and the [`orca-harness`](./skills/orca-harness/SKILL.md) adapter skill. |
 | [`agents/`](./agents/) | `poteto-agent` and `comment-sicko` subagent definitions. |
 | [`docs/`](./docs/) | 10-part [guide](./docs/guide/README.md) and harness adapters (`claude-code.md`, `antigravity.md`, `orca.md`). |
 | [`automations/benny/`](./automations/benny/) | Upstream dormant Cursor automation pack (kept untouched). |
