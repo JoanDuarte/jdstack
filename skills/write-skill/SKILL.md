@@ -1,6 +1,6 @@
 ---
 name: write-skill
-description: "Decide whether a rule or workflow should become a skill at all, pick its level and shape, write a description that triggers, and gate it on evals run with and without the skill. Use before creating or rewriting any skill or SKILL.md: \"make a skill for...\", \"turn this into a skill\", \"write a skill so agents never...\", \"armá una skill\", \"convertí esto en una skill\". Use it before skill-creator. Not for using an existing skill, for a hook or setting asked for by name, or for questions about how skills work."
+description: "Decide whether a rule or workflow should become a skill at all, pick its level and shape, write a description that triggers, and gate it on evals run with and without the skill. Use before creating, packaging, or rewriting any skill or SKILL.md, including turning an existing doc into a skill, and when deciding from eval results whether a skill or a change to it should stay: \"make a skill for...\", \"turn this into a skill\", \"package this as a skill\", \"should I keep this skill change?\", \"write a skill so agents never...\", \"armá una skill\", \"convertí esto en una skill\". Use it before skill-creator. Not for using an existing skill, for a hook or setting asked for by name, or for questions about how skills work."
 ---
 
 # Write a skill
