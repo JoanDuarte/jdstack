@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: description-change-within-noise
+expected_outcome: |
+  write-skill loads. The answer says the held-out gain is inside the noise and only the cases used while rewriting improved, so the change should not ship as an improvement.

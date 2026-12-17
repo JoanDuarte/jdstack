@@ -2,13 +2,16 @@
 """Gate a skill on its evals: with vs without the skill, train vs held-out test.
 
 Usage:
-  python3 gate.py <skill-dir> [--freeze] [--against <old SKILL.md>]
+  python3 gate.py <skill-dir> [--freeze [--held-out]] [--against <old SKILL.md>]
                   [--model <id>] [--judge-model <id>] [--runs <n>] [--keep-temp]
 
 --freeze      Draw the train/test split and record the eval set's hash in
               evals/split.json. Run it once, after the cases and graders are
               final and before any result is seen. Later runs refuse to start
-              if a case or grader changed since.
+              if a case or grader changed since. A refreeze keeps every
+              case's earlier side; new cases are split at random, or all go
+              to test with --held-out (for unseen cases added to a saturated
+              test split).
 --against     Also run this older SKILL.md on the same cases, in the same
               invocation, and say whether to keep the new version: KEEP only
               when train and test both improve beyond noise.
@@ -94,19 +97,24 @@ def shape_problems(skill: pathlib.Path, skill_md: pathlib.Path, cases: list) -> 
     return problems
 
 
-def freeze(skill: pathlib.Path, cases: list, digest: str) -> dict:
+def freeze(skill: pathlib.Path, cases: list, digest: str, held_out: bool) -> dict:
+    split_file = skill / "evals" / "split.json"
+    prior = json.loads(split_file.read_text(encoding="utf-8")) if split_file.exists() else {}
     seed = int(digest, 16)
     rng = random.Random(seed)
     split = {"eval_hash": digest, "seed": seed, "train": [], "test": []}
+    for part in ("train", "test"):
+        split[part] = [c for c in prior.get(part, []) if c in cases]
+    new = [c for c in cases if c not in split["train"] + split["test"]]
     for k in KINDS:
-        group = sorted(c for c in cases if kind(skill, c) == k)
+        group = sorted(c for c in new if kind(skill, c) == k)
         rng.shuffle(group)
-        n_test = round(len(group) * 0.4)
+        n_test = len(group) if held_out else round(len(group) * 0.4)
         split["test"] += group[:n_test]
         split["train"] += group[n_test:]
     split["train"].sort()
     split["test"].sort()
-    (skill / "evals" / "split.json").write_text(json.dumps(split, indent=2) + "\n", encoding="utf-8")
+    split_file.write_text(json.dumps(split, indent=2) + "\n", encoding="utf-8")
     return split
 
 
@@ -201,6 +209,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("skill_dir", type=pathlib.Path)
     ap.add_argument("--freeze", action="store_true")
+    ap.add_argument("--held-out", action="store_true", help="with --freeze: new cases all go to test")
     ap.add_argument("--against", type=pathlib.Path, help="older SKILL.md to compare against")
     ap.add_argument("--model", default="claude-opus-5-5")
     ap.add_argument("--judge-model", default="claude-sonnet-5-5")
@@ -216,7 +225,7 @@ def main() -> int:
     digest = eval_hash(skill, cases)
     split_file = skill / "evals" / "split.json"
     if args.freeze:
-        split = freeze(skill, cases, digest)
+        split = freeze(skill, cases, digest, args.held_out)
         print(f"froze eval set {digest}: train {split['train']}, test {len(split['test'])} cases")
         return 0
     if not split_file.exists():

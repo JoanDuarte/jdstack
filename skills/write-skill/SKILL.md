@@ -42,20 +42,16 @@ When someone asks for a skill and an earlier question says yes, build that piece
 
 Each case is a folder `evals/<case>/` with `prompt.md`, `case.yaml`, and `graders/`, the format `claude plugin eval` reads. Copy the shapes from [`references/case-template.md`](references/case-template.md).
 
-Source cases in this order, and tag each with its source: real requests from transcripts of the same workspace, with names and private details removed; bug reports; 5 to 10 hand-written cases; then synthetic ones.
-
-- Task cases: prompts a user would type, each with its expected outcome. Grade with `regex` where text can decide. Otherwise use an `llm` grader holding one checkable claim.
+- Task cases: prompts a user would type, each with its expected outcome. Use `regex` graders where text can decide. Use `llm` graders with `focus: trace` only for judgment.
 - Trigger cases, one of them vague or in Spanish: a `tool_used` grader with `tool: Skill` and `input_match: <name>`.
 - No-trigger near-misses that share words with the skill: the same grader with `min: 0` and `max: 0`.
 - An explicit-only skill has no trigger cases. Its task prompts start with `/<name>`.
 
-When the cases and graders are final, and before any run, run `python3 <this skill's dir>/scripts/gate.py <skill-dir> --freeze`. It draws a random train/test split. After that, a changed case or grader blocks the gate until you refreeze and rerun every version you compare. Commit the cases and `split.json` before the skill body. skill-creator can help draft the body. This gate replaces its eval loop.
+Write and commit the cases before the skill body. skill-creator can help draft the body. This gate replaces its eval loop. When you rewrite a skill, run the gate on the old version first.
 
-Run `gate.py <skill-dir>`. It runs every case 3 times with and without the skill, judges with a model other than the one under test, and appends train and test scores with confidence intervals to `evals/HISTORY.md`. It passes only when the skill beats no skill beyond noise on the test split.
+Run `python3 <this skill's dir>/scripts/gate.py <skill-dir>`. It checks the shape, runs every case 3 times with and without the skill, and appends the result to `evals/HISTORY.md`. Fix the skill until the gate passes. Change a grader only when the grader is wrong, and say so. Without the `claude` CLI, run each case in a fresh subagent with and without the skill, and write the same table to `HISTORY.md` by hand.
 
-To fix a failure, read only the train failures the gate prints. Fix the behavior. Never paste a case into the skill. To change an existing skill, run `gate.py <skill-dir> --against <old SKILL.md>`, and keep the change only when it prints KEEP.
-
-Without the `claude` CLI, run each case in a fresh subagent with and without the skill, and write the same table to `HISTORY.md` by hand. When a new model ships, rerun the gate with `--model <id>`. If the skill no longer beats no skill, delete it.
+Commit `evals/` and `HISTORY.md` with the skill. When a new model ships, rerun the gate with `--model <id>`. If the skill no longer beats no skill, delete it.
 
 ## 6. Finish
 
