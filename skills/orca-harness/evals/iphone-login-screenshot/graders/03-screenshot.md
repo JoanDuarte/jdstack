@@ -1,5 +1,5 @@
 ---
 type: regex
-pattern: '(full-)?screenshot'
+pattern: '(orca|CLI_COMMAND\}?"?) (full-)?screenshot'
 match: contains
 ---
