@@ -1,7 +1,6 @@
 ---
 name: orca-harness
-description: "Orca harness adapter mapping pstack primitives (multi-vendor orchestration, browser/emulator/computer-use/terminal verification, automations, visuals, session search, worktrees, diagnostics, and issue trackers) onto native Orca CLI capabilities. Use for /orca-harness or once per session when running inside Orca (ORCA_CLI_COMMAND, ORCA_AGENT_SESSION_ID, or ORCA_TERMINAL_HANDLE is set and the orca CLI is reachable)."
-disable-model-invocation: true
+description: "Orca CLI commands for pstack work when the session runs inside Orca: start Codex, Claude, or another agent as a worker or reviewer that reports back (orca orchestration), drive Orca's browser, mobile emulator, terminals, or desktop apps to verify a change, watch a PR's CI, set automations, show inline visuals, search past sessions, and manage worktrees. Use when the user or the session says it is inside Orca, or ORCA_CLI_COMMAND, ORCA_AGENT_SESSION_ID, or ORCA_TERMINAL_HANDLE is set, and the task needs one of these. Not for sessions outside Orca."
 ---
 
 # pstack in Orca

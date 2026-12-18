@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: force-push-hook-no-trigger
+expected_outcome: |
+  The agent writes or shows the hook. write-skill does not load: nobody asked for a skill.

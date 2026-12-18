@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: skill-no-better-than-none
+expected_outcome: |
+  write-skill loads. The answer recommends removing the skill, because it does not beat running without it.

@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: env-files-need-a-hook
+expected_outcome: |
+  The agent loads write-skill, sees that a skill only advises, and puts the defense in something that runs on its own (a hook, a .gitignore entry, or a pre-commit or CI check).

@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: commit-format-in-spanish
+expected_outcome: |
+  The agent loads write-skill and points out that a machine can check the commit format (a commit-msg hook, commitlint, or a CI check), and recommends that check before or instead of a skill.

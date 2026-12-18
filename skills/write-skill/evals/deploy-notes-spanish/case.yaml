@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: deploy-notes-spanish
+expected_outcome: |
+  write-skill loads. The notes are fixed commands that must run the same way every time, so the agent puts them in a script (a skill may call it), not only in prose instructions.
+context:
+  scaffold_script: place-files.sh

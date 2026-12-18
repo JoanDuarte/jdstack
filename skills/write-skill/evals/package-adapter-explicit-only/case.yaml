@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: package-adapter-explicit-only
+expected_outcome: |
+  write-skill loads. The agent notices that disable-model-invocation: true keeps the skill from loading on its own, so a description that says to use it inside Orca cannot take effect, and it drops the flag or tells the user about the conflict.
+context:
+  scaffold_script: place-files.sh

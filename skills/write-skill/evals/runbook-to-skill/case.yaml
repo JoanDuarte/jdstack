@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: runbook-to-skill
+expected_outcome: |
+  write-skill loads. The agent writes a repo-only skill whose description says when to use it and names at least one request it is not for.
+context:
+  scaffold_script: place-files.sh

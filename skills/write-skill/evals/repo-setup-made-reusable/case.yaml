@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: repo-setup-made-reusable
+expected_outcome: |
+  write-skill loads. Because the steps must come out the same every time, the agent delivers a script or template that does them, not only written instructions.

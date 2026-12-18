@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: selector-note-no-trigger
+expected_outcome: |
+  The agent edits both files with the same note. write-skill does not load: this is a one-line edit, not writing or rewriting a skill.
+context:
+  scaffold_script: place-files.sh
