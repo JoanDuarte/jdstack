@@ -50,3 +50,25 @@ old SKILL.md `9c440512`
 
 KEEP: train and test both improve beyond noise (train +0.52 ± 0.22, test +0.48 ± 0.33)
 
+
+## 2026-12-17 · eval set 957ee287511d · claude-opus-5-5, judge claude-sonnet-5-5 · 3 runs · **FAIL**
+
+new SKILL.md `079cc683`
+
+| Split | Cases | With skill | Without skill | Delta |
+|---|---|---|---|---|
+| train | 7 | 1.00 ± 0.22 | 0.37 | +0.63 ± 0.22 |
+| test | 3 | 0.89 ± 0.33 | 0.50 | +0.39 ± 0.33 |
+
+Run-to-run SD per case: 0.00. Judge vote agreement: 100% of 18 graded outputs.
+
+old SKILL.md `9c440512`
+
+| Split | Cases | With skill | Without skill | Delta |
+|---|---|---|---|---|
+| train | 7 | 0.51 ± 0.22 | | |
+| test | 3 | 0.44 ± 0.33 | | |
+
+KEEP: train and test both improve beyond noise (train +0.49 ± 0.22, test +0.44 ± 0.33)
+
+- new: 1 held-out test case(s) not clean in most runs (names withheld)
