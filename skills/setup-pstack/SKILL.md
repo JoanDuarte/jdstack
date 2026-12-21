@@ -44,7 +44,7 @@ A settings file without the `# defaults: 3` line comes from an older setup. That
 
 Every other value is the user's choice and stays, including an old slug in any other role and every `inherit-parent` or `auto` value. Tell the user which values you replaced.
 
-Outside Cursor, a settings file can still hold Cursor slugs that your tool can't run. After the replacements above, map each one with Model values outside Cursor. Tell the user which values you mapped.
+Outside Cursor, a settings file can still hold Cursor slugs that your tool can't run. After the replacements above, map each one with Model values outside Cursor. Tell the user which values you mapped. A value that a comment line in the settings file explains, such as a `codex` panel seat that another tool starts, is the user's choice and not a slug. Keep the value and its comment line as written, and skip it in step 4.
 
 ### 3. Budget, map, and confirm
 
