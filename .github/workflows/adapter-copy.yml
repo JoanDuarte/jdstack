@@ -1,0 +1,21 @@
+name: adapter-copy
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Installed Claude Code adapter matches docs/harness
+        run: |
+          cmp docs/harness/claude-code.md skills/orca-harness/references/claude-code.md || {
+            echo "::error::Run: cp docs/harness/claude-code.md skills/orca-harness/references/claude-code.md"
+            exit 1
+          }

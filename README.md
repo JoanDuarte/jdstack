@@ -17,7 +17,7 @@ npx -y skills add JoanDuarte/jdstack -s '*' -a claude-code -a codex -a antigravi
 - Pass `-y` to `npx` so `npx` does not pause on its own package-download prompt in scripts or agent shells.
 - Use explicit `-a` flags instead of `--all`: `--all` expands to `--agent '*'` and populates skill directories for every agent the `skills` CLI supports, whereas explicit `-a` targets only the harnesses you use (`.agents/skills` and `.claude/skills`).
 - Omit `-s '*' -y` for interactive selection, or pass `-g` for a global user-level install.
-- Includes the installable [`orca-harness`](./skills/orca-harness/SKILL.md) skill, so Orca support is carried into target repos automatically without manual vendoring.
+- Includes the installable [`orca-harness`](./skills/orca-harness/SKILL.md) skill, so Orca support is carried into target repos automatically without manual vendoring. It carries a copy of the Claude Code adapter in `references/claude-code.md`; CI fails if the copy differs from `docs/harness/claude-code.md`.
 
 ### JS/TS repository notes
 

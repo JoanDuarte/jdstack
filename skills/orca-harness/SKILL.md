@@ -7,6 +7,8 @@ description: "Orca CLI commands for pstack work when the session runs inside Orc
 
 Orca is an orchestration layer above Claude Code, Codex, Antigravity, and other agent harnesses. When running inside Orca, read this skill once per session on top of your underlying harness adapter (for Claude Code, Codex, or Antigravity). Keep the underlying adapter for harness-local tool names, model rules, and skill paths, and use this skill wherever Orca provides multi-vendor orchestration, verification surfaces, automations, visuals, or workspace tools. Outside Orca, ignore this skill.
 
+In Claude Code only, read [`references/claude-code.md`](references/claude-code.md) in this skill's folder before continuing: it is your underlying adapter. Its `<pstack>` is the folder that contains the `skills/` folder this skill is in (`.agents/` in an installed repo, where `<pstack>/docs/` does not exist). In any other harness, skip that file.
+
 ## Detection and CLI resolution
 
 This adapter applies when Orca launched the session (`ORCA_CLI_COMMAND`, `ORCA_AGENT_SESSION_ID`, or `ORCA_TERMINAL_HANDLE` is set) and the Orca runtime is reachable. Resolve the CLI executable once and reuse it for every command:
