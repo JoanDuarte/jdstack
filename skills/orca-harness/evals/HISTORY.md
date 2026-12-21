@@ -84,3 +84,19 @@ new SKILL.md `24a7f222`
 
 Run-to-run SD per case: 0.02. Judge vote agreement: 100% of 18 graded outputs.
 
+
+## 2026-12-21 · eval set 957ee287511d · claude-opus-5-6, judge claude-sonnet-5-5 · 1 runs · **FAIL**
+
+new SKILL.md `24a7f222`
+
+| Split | Cases | With skill | Without skill | Delta |
+|---|---|---|---|---|
+| train | 7 | 1.00 ± 0.38 | 0.60 | +0.40 ± 0.38 |
+| test | 3 | 0.89 ± 0.58 | 0.67 | +0.22 ± 0.79 |
+
+Run-to-run SD per case: 0.00. Judge vote agreement: 100% of 6 graded outputs.
+
+- new: on the test split the gain over no skill is within noise
+- new: 1 held-out test case(s) not clean in most runs (names withheld)
+
+Note on this row: one run per case, so it is not comparable with the 3-run rows above. A repeat of find-past-sessions, selector-wait-click, two-vendor-review and watch-pr-ci gave the same result per grader. The case that is not clean is a grader mistake: the answer was right and warned against `:has-text()`, which `01-no-playwright-pseudo` counts as using it.
