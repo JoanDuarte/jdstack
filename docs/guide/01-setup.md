@@ -1,18 +1,12 @@
 # Set up pstack
 
-In this page you install the plugin, pick which models pstack uses, and run your first task. Setup is one command plus a short conversation.
+In this page you install the skills, pick which models pstack uses, and run your first task. Setup is one command plus a short conversation.
 
-## Install the plugin
+## Install the skills
 
-In a Cursor chat, run:
+Run the command in the [README](../../README.md#install). It installs every skill once for your user, not inside a repo.
 
-```text
-/add-plugin pstack
-```
-
-Cursor confirms the plugin is installed.
-
-In Claude Code, run `/plugin marketplace add cursor/plugins`, then `/plugin install pstack@cursor-plugins`. Claude Code prefixes plugin commands, so each command in this guide takes a `pstack:` prefix there, such as `/pstack:setup-pstack`, which writes its model rule to `~/.claude/rules/pstack-models.md`. The [Claude Code adapter](../harness/claude-code.md) covers the other differences.
+The [Claude Code adapter](../harness/claude-code.md) and the [Antigravity adapter](../harness/antigravity.md) cover how each harness differs from Cursor.
 
 ## Pick your models
 

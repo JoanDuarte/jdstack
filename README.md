@@ -2,35 +2,20 @@
 
 Joan Duarte's personal agent skills and engineering playbooks for Claude Code, Codex, and Antigravity.
 
-Forked from [`backnotprop/pstack`](https://github.com/backnotprop/pstack) (the standalone, harness-neutral mirror of [`cursor/plugins/pstack`](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan). Upstream skills, playbooks, principles, agents, docs, and `automations/benny/` are kept unmodified so upstream syncs stay clean.
+Forked from [`backnotprop/pstack`](https://github.com/backnotprop/pstack) (the standalone, harness-neutral mirror of [`cursor/plugins/pstack`](https://github.com/cursor/plugins/tree/main/pstack) by Lauren Tan). Upstream files change here only for a bug fix, for another harness, or for a rule of the owner. [`MIRROR.md`](./MIRROR.md) has the sync steps.
 
 ## Install
 
-### Claude Code, Codex, Antigravity (standalone skills)
-
-Install all skills into a project non-interactively via the [`skills` CLI](https://skills.sh):
+Run this once per person and machine, and again after every merge to `main`:
 
 ```bash
-npx -y skills add JoanDuarte/jdstack -s '*' -a claude-code -a codex -a antigravity -y --no-telemetry
+npx -y skills add JoanDuarte/jdstack -s '*' -a claude-code -a codex -a antigravity -g -y
 ```
 
-- Pass `-y` to `npx` so `npx` does not pause on its own package-download prompt in scripts or agent shells.
-- Use explicit `-a` flags instead of `--all`: `--all` expands to `--agent '*'` and populates skill directories for every agent the `skills` CLI supports, whereas explicit `-a` targets only the harnesses you use (`.agents/skills` and `.claude/skills`).
-- Omit `-s '*' -y` for interactive selection, or pass `-g` for a global user-level install.
-- Includes the installable [`orca-harness`](./skills/orca-harness/SKILL.md) skill, so Orca support is carried into target repos automatically without manual vendoring. It carries a copy of the Claude Code adapter in `references/claude-code.md`; CI fails if the copy differs from `docs/harness/claude-code.md`.
-
-### JS/TS repository notes
-
-- Ignore `.agents/skills` and `.claude/skills` in linters and test runners (such as `oxlint`, `eslint`, and `vitest`), since installed skills include helper scripts and TypeScript test files.
-- [`statechart`](./skills/statechart/SKILL.md) bundles a large TLA+/Lean test corpus (~5.4 MB). If formal verification is not needed, exclude it during install with `--exclude statechart` or remove the installed `statechart` directory afterward.
-
-### Antigravity (plugin)
-
-Install directly as a plugin to expose skills under `/jdstack:<name>`:
-
-```bash
-agy plugin install https://github.com/JoanDuarte/jdstack
-```
+- The install puts one copy of every skill in your home folder, and every repo and bot uses that copy. Do not add a jdstack copy, a lock entry or an install hook to a repo or a bot.
+- A shared repo carries one line in its `AGENTS.md`: if `~/.agents/skills/poteto-mode/SKILL.md` is missing or has no `orca-harness` beside it, stop and give the person this command.
+- The install does not remove a skill that jdstack dropped. Remove it with `npx skills remove <name> -g -y`.
+- The rules for every session are in [`operator.md`](./skills/orca-harness/rules/operator.md). After the first install, link `~/.agents/skills/orca-harness/rules/operator.md` from `~/.claude/rules/operator.md`, `~/.codex/AGENTS.md` and `~/.gemini/config/AGENTS.md`. If one of those files exists, save what you still need from it elsewhere first, because the link replaces it.
 
 See the harness adapters for tool and path mappings:
 - [Claude Code adapter](./docs/harness/claude-code.md)
@@ -48,12 +33,12 @@ See the harness adapters for tool and path mappings:
 
 | Path | Contents |
 | --- | --- |
-| [`skills/`](./skills/) | 62 Agent Skills: 37 workflow/utility skills (including [`poteto-mode`](./skills/poteto-mode/SKILL.md) with 22 [playbooks](./skills/poteto-mode/playbooks/)), 24 `principle-*` skills, and the [`orca-harness`](./skills/orca-harness/SKILL.md) adapter skill. |
+| [`skills/`](./skills/) | 62 Agent Skills: 37 workflow/utility skills (including [`poteto-mode`](./skills/poteto-mode/SKILL.md) with 22 [playbooks](./skills/poteto-mode/playbooks/)), 24 `principle-*` skills, and the [`orca-harness`](./skills/orca-harness/SKILL.md) adapter skill, which also holds the operator rules. |
 | [`agents/`](./agents/) | `poteto-agent` and `comment-sicko` subagent definitions. |
 | [`docs/`](./docs/) | 10-part [guide](./docs/guide/README.md) and harness adapters (`claude-code.md`, `antigravity.md`, `orca.md`). |
 | [`automations/benny/`](./automations/benny/) | Upstream dormant Cursor automation pack (kept untouched). |
 | [`mirror-assets/codex-policy.py`](./mirror-assets/codex-policy.py) | Sync helper that generates `agents/openai.yaml` (`allow_implicit_invocation: false`) for explicit-only skills in Codex. |
-| [`plugin.json`](./plugin.json) | Antigravity plugin manifest. |
+| [`plugin.json`](./plugin.json) | Plugin manifest from upstream. Not a way to install jdstack. |
 
 ## Credits
 
