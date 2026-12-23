@@ -34,7 +34,7 @@ git diff --no-renames --name-only --diff-filter=A origin/upstream origin/main
    git merge refs/heads/upstream
    ```
 
-   A conflict means Cursor changed a line this mirror also changed. Keep Cursor's new meaning and reapply the harness-neutral wording. If the line is a rule of the owner, such as the last two paragraphs of `skills/reflect/SKILL.md`, keep the owner's rule. `README.md` is this mirror's own, so keep it whole.
+   A conflict means Cursor changed a line this mirror also changed. Keep Cursor's new meaning and reapply the harness-neutral wording. If the line is a rule of the owner, such as the last two paragraphs of `skills/reflect/SKILL.md` or the install command in `skills/poteto-help/SKILL.md`, keep the owner's rule. `README.md` is this mirror's own, so keep it whole.
 
    Also keep the community fixes that `SYNC-LOG.md` records, unless Cursor has shipped the same fix.
 
@@ -62,7 +62,7 @@ git diff --no-renames --name-only --diff-filter=A origin/upstream origin/main
    python3 mirror-assets/codex-policy.py
    ```
 
-4. Add a row to the top of `SYNC-LOG.md` with the date, the upstream version, and the result. Add one also when nothing changed upstream.
+4. Add a row to the top of `SYNC-LOG.md` with the date, the upstream version, and the result. Add a row only when the sync changed something.
 
 5. Push `upstream`, and open a PR for `main`:
 

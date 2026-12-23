@@ -1,6 +1,6 @@
 # Sync log
 
-Each check against [`cursor/plugins/pstack`](https://github.com/cursor/plugins/tree/main/pstack), newest first. A check with no upstream change gets an entry too.
+Each sync with [`cursor/plugins/pstack`](https://github.com/cursor/plugins/tree/main/pstack), newest first. A check that finds no upstream change gets no row.
 
 | Date | Upstream | Result |
 |---|---|---|
