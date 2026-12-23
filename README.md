@@ -15,7 +15,7 @@ npx -y skills add JoanDuarte/jdstack -s '*' -a claude-code -a codex -a antigravi
 - The install puts one copy of every skill in your home folder, and every repo and bot uses that copy. Do not add a jdstack copy, a lock entry or an install hook to a repo or a bot.
 - A shared repo carries one line in its `AGENTS.md`: if `~/.agents/skills/poteto-mode/SKILL.md` is missing or has no `orca-harness` beside it, stop and give the person this command.
 - The install does not remove a skill that jdstack dropped. Remove it with `npx skills remove <name> -g -y`.
-- The rules for every session are in [`operator.md`](./skills/orca-harness/rules/operator.md). After the first install, link `~/.agents/skills/orca-harness/rules/operator.md` from `~/.claude/rules/operator.md`, `~/.codex/AGENTS.md` and `~/.gemini/config/AGENTS.md`. If one of those files exists, move its text first, because the link replaces it.
+- The rules for every session are in [`operator.md`](./skills/orca-harness/rules/operator.md). After the first install, link `~/.agents/skills/orca-harness/rules/operator.md` from `~/.claude/rules/operator.md`, `~/.codex/AGENTS.md` and `~/.gemini/config/AGENTS.md`. If one of those files exists, save what you still need from it elsewhere first, because the link replaces it.
 
 See the harness adapters for tool and path mappings:
 - [Claude Code adapter](./docs/harness/claude-code.md)

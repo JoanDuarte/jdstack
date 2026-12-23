@@ -69,9 +69,11 @@ git diff --no-renames --name-only --diff-filter=A origin/upstream origin/main
    ```bash
    git push origin refs/heads/upstream
    git push -u origin sync-upstream
-   gh pr create --base main --fill
+   gh pr create --repo JoanDuarte/jdstack --base main --fill
    ```
 
-   The merge is live, so it waits for the owner's yes. Merge with `gh pr merge --merge`. A squash drops the link to `upstream`, and the next sync conflicts again on the same lines.
+   The merge is live, so it waits for the owner's yes. Merge with `gh pr merge <number> --repo JoanDuarte/jdstack --merge`. A squash drops the link to `upstream`, and the next sync conflicts again on the same lines.
+
+   `--repo` matters: with a remote called `upstream`, `gh` can pick that repo instead.
 
    Then remove the worktree with `git worktree remove /tmp/jdstack-upstream`.
