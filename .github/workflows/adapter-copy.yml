@@ -25,3 +25,5 @@ jobs:
             echo "::error::Every session loads operator.md. Keep it to 25 lines and put a rule about how to work in the skill that covers it."
             exit 1
           }
+      - name: install.sh sets up an empty home and keeps a person's own files
+        run: bash install.test.sh
