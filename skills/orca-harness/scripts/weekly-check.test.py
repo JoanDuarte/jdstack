@@ -107,7 +107,7 @@ def build():
     git(SHOP, "remote", "add", "origin", WORLD + "/shop.git")
     write(SHOP + "/.gitignore", "dist/\n")
     write(SHOP + "/.agents/skills/refunds/SKILL.md", "# refunds, the repo's own skill\n")
-    commit(SHOP, "AGENTS.md", "Read `src/app.py:12`, `src/other.ts`, `src/<name>.py`, `src/*.py`, `feature/x`, https://example.com/~/x and `~/orca/projects/shop/dist/out.js`.\n"
+    commit(SHOP, "AGENTS.md", "Read `src/app.py:12`, `src/other.ts`, `src/<name>.py`, `src/<name>.md`, [app](src/app.py), `src/*.py`, `feature/x`, https://example.com/~/x and `~/orca/projects/shop/dist/out.js`.\n"
            "Settings are in `~/Library/Application Support/orca`. Ask bot:Night Watch, or any bot:<name>.\n")
     write(NOTES + "/CLAUDE.md", "Notes. Run `skills/tidy/run.sh`.\n")
     write(NOTES + "/skills/tidy/SKILL.md", "# tidy\n")
@@ -200,10 +200,40 @@ def _():
 def _(): commit(SHOP, "skills-lock.json", '{"skills": {"recall": {"source": "someone/jdstack"}}}')
 @case("3 copy in a bot", ["Night Watch", "skills/recall", "delete"])
 def _(): write(BOT + "/skills/recall/SKILL.md", "copy\n")
+@case("3 copy in a checkout, not in git", ["shop", "projects/shop/.agents/skills/recall", "delete"])
+def _(): write(SHOP + "/.agents/skills/recall/SKILL.md", "copy\n")
+@case("3 copy committed on the branch of a worktree", ["shop", "workspaces/shop/fix/.agents/skills/recall", "delete"])
+def _():
+    git(SHOP, "worktree", "add", "-qb", "fix", HOME + "/orca/workspaces/shop/fix")
+    commit(HOME + "/orca/workspaces/shop/fix", ".agents/skills/recall/SKILL.md", "copy\n", push=False)
+@case("3 copy on a worktree of a repo without a server", ["shop", "workspaces/shop/fix/.agents/skills/recall", "delete"])
+def _():
+    git(SHOP, "remote", "remove", "origin")
+    git(SHOP, "worktree", "add", "-qb", "fix", HOME + "/orca/workspaces/shop/fix")
+    commit(HOME + "/orca/workspaces/shop/fix", ".agents/skills/recall/SKILL.md", "copy\n", push=False)
+@case("3 lock entry in a checkout, not in git", ["shop", "projects/shop/skills-lock.json", "delete"])
+def _(): write(SHOP + "/skills-lock.json", '{"skills": {"recall": {"source": "someone/jdstack"}}}')
+@case("3 copy deleted on main, an old branch still has it")
+def _():
+    commit(SHOP, ".agents/skills/recall/SKILL.md", "copy\n")
+    git(SHOP, "worktree", "add", "-qb", "fix", HOME + "/orca/workspaces/shop/fix")
+    git(SHOP, "rm", "-rq", ".agents/skills/recall")
+    git(SHOP, "commit", "-qm", "drop")
+    git(SHOP, "push", "-q", "origin", "main")
+@case("3 lock file of an unknown shape")
+def _(): commit(SHOP, "skills-lock.json", '{"skills": []}')
 
 # 4. names of things that do not exist
 @case("4 dead relative path in a repo", ["shop/AGENTS.md", "src/gone.md"])
 def _(): commit(SHOP, "AGENTS.md", "Read `src/gone.md`.\n")
+@case("4 dead relative paths in a link and an import", ["shop/CLAUDE.md", "src/gone.md"], ["shop/CLAUDE.md", "src/lost.md"])
+def _(): commit(SHOP, "CLAUDE.md", "@src/gone.md\nSee [this](src/lost.md#top).\n")
+@case("4 dead path in the rule", ["operator.md", "~/gone.md"])
+def _():
+    commit(SOURCE, "skills/orca-harness/rules/operator.md", RULE_TEXT + "- Read `~/gone.md`.\n", push=False)
+    install()
+@case("4 dead path in the person's own CLAUDE.md", ["~/.claude/CLAUDE.md", "~/gone.md"])
+def _(): write(".claude/CLAUDE.md", "@~/gone.md\n")
 @case("4 dead home path in a folder repo", ["notes/CLAUDE.md", "~/notes/gone.md"])
 def _(): append(NOTES + "/CLAUDE.md", "See ~/notes/gone.md.\n")
 @case("4 dead relative path in a folder repo", ["notes/CLAUDE.md", "skills/tidy/gone.md"])
@@ -212,6 +242,8 @@ def _(): append(NOTES + "/CLAUDE.md", "See `skills/tidy/gone.md`.\n")
 def _(): append(BOT + "/skills/patrol/SKILL.md", f"Run {HOME}/gone/run.sh now.\n")
 @case("4 dead bot in a memory", ["Night Watch", "MEMORY.md", "bot:Ghost"])
 def _(): append(BOT + "/MEMORY.md", "- 2026-01-02: ask bot:Ghost first.\n")
+@case("4 dead bot after a live one on the same line", ["Night Watch", "MEMORY.md", "bot:Ghost"])
+def _(): append(BOT + "/MEMORY.md", "- 2026-01-02: ask bot:Night Watch and bot:Ghost first.\n")
 @case("4 dead bot in an automation", ["Morning", "bot:Nightly"])
 def _(): orca_says("automations", "automations", [{"name": "Morning", "prompt": "Ask bot:Nightly."}])
 
@@ -226,6 +258,38 @@ def _(): write("Library/Application Support/orca/claude-profiles/one/home/settin
 def _(): claude("wild1", SHOP, EDIT)
 @case("6 Codex edited code without the method", ["1 session", "poteto-mode", "wild2"])
 def _(): codex("wild2", SHOP, PATCH)
+@case("6 session of an Orca profile", ["1 session", "poteto-mode", "wild3"])
+def _():
+    write("Library/Application Support/orca/claude-profiles/two/home/settings.json", '{"autoMemoryEnabled": false}')
+    claude("wild3", SHOP, EDIT, folder="Library/Application Support/orca/claude-profiles/two/home/projects/p")
+@case("6 code written through the shell and committed", ["2 sessions", "poteto-mode", "shell1", "shell2"])
+def _():
+    git(SHOP, "checkout", "-qb", "fix")
+    for file in ("one", "two"):
+        write(f"{SHOP}/src/{file}.py", "x = 1\n")
+        git(SHOP, "add", "-A")
+        git(SHOP, "commit", "-qm", f"feat: add {file}")
+    claude("shell1", SHOP, ("Bash", {"command": "sed -i '' s/a/b/ src/one.py && git add -A && git commit -qm 'feat: add one'"}), start=time.time() - 60)
+    codex("shell2", SHOP, 'await tools.exec_command({cmd:"git -C . commit -m \\"feat: add two\\""})', start=time.time() - 60)
+@case("6 code written through the shell in a clone inside a folder", ["1 session", "poteto-mode", "shell3"])
+def _():
+    os.makedirs(NOTES + "/clone")
+    git(NOTES + "/clone", "init", "-qb", "main")
+    write(NOTES + "/clone/a.py", "x = 1\n")
+    git(NOTES + "/clone", "add", "-A")
+    git(NOTES + "/clone", "commit", "-qm", "feat: add a")
+    claude("shell3", NOTES + "/clone", ("Bash", {"command": "echo 'x = 1' > a.py && git add -A && git commit -qm 'feat: add a'"}), start=time.time() - 60)
+@case("6 committed only text, deleted a copy, only named the commit of another session, or edited code weeks ago")
+def _():
+    write(SHOP + "/src/one.py", "x = 1\n")
+    git(SHOP, "add", "-A")
+    git(SHOP, "commit", "-qm", "feat: add one")
+    commit(SHOP, "docs/a.md", "a\n")
+    git(SHOP, "rm", "-q", "src/one.py")
+    git(SHOP, "commit", "-qm", "chore: drop one")
+    call = lambda text: ("Bash", {"command": text})
+    claude("texts", SHOP, call("git commit -m change"), call("git commit -m 'chore: drop one'"), call("git log -1 # the last commit\ngh pr create --title 'feat: add one'"), start=time.time() - 1)
+    claude("weeks", SHOP, EDIT, start=time.time() - 20 * 86400)
 @case("6 prompts name the method, nobody opens it", ["3 sessions", "poteto-mode", "named1", "named2", "named3"])
 def _():
     text = "Read ~/.agents/skills/poteto-mode/worker.md. A load says 'Base directory for this skill: /x/skills/poteto-mode'."
@@ -235,6 +299,7 @@ def _():
 @case("6 method opened by its skill, a session that only read, one that only edited .md")
 def _():
     claude("skill", SHOP, EDIT, extra=[{"type": "user", "isMeta": True, "message": {"role": "user", "content": [{"type": "text", "text": f"Base directory for this skill: {HOME}/.claude/skills/poteto-mode\n\n# poteto"}]}}])
+    claude("folder", SHOP, EDIT, ("Bash", {"command": "cd ~/.agents/skills/poteto-mode && cat SKILL.md"}))
     claude("reader", SHOP, ("Read", {"file_path": SHOP + "/src/app.py"}))
     claude("writer", SHOP, ("Write", {"file_path": SHOP + "/README.md"}))
     codex("writer2", SHOP, PATCH.replace("src/app.py", "README.md"))
@@ -279,6 +344,8 @@ def _(): after_weeks(10580)
 def _(): after_weeks(11350, 11350)
 @case("7 second run in the same week")
 def _(): weekly_check()
+@case("7 notes file with only a date")
+def _(): write(".agents/.weekly-check.json", json.dumps({"date": str(datetime.date.today())}))
 
 # 8. what could not be checked
 @case("8 Orca down, the rest still checked", ["could not check", "Orca"], ["recall", "jdstack#install"])
