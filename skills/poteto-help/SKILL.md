@@ -38,7 +38,7 @@ When the model rule is missing and it matters, ask whether the user wants to pic
 1. Install with this command, once per person and machine, and again after every merge to jdstack. It is the only way to install, and it puts nothing inside a repo.
 
    ```bash
-   npx -y skills add JoanDuarte/jdstack -s '*' -a claude-code -a codex -a antigravity -g -y
+   curl -fsSL https://raw.githubusercontent.com/JoanDuarte/jdstack/main/install.sh | bash
    ```
 
 2. Run [`/setup-pstack`](../setup-pstack/SKILL.md). It asks for a reasoning budget, maps a model to each role, and writes a rule. The rule applies to new chats. Then it offers once each to generate a verification skill and a formal verification skill for the project, unless the project already has one.
