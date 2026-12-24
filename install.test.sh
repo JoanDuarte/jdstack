@@ -112,8 +112,10 @@ case_own_skills() {
   write "$home/.agents/skills/bro/SKILL.md" "my bro"
   write "$home/.claude/skills/why/notes/a b.md" "my why"
   write "$home/.claude/skills/mine/SKILL.md" "my other skill"
+  write "$home/.gemini/config/skills/how/SKILL.md" "my how"
   install_ok
   installed
+  saved .gemini/config/skills/how/SKILL.md "my how"
   saved .agents/skills/bro/SKILL.md "my bro"
   saved ".claude/skills/why/notes/a b.md" "my why"
   says "$home/.agents/skills/bro"
@@ -152,6 +154,26 @@ case_separate_folders() {
   saved "$other/codex/AGENTS.md" "my codex text"
   install_ok CLAUDE_CONFIG_DIR="$other/new"
   skills_match "$other/new/skills"
+}
+
+case_locked_file() {
+  write "$home/.codex/AGENTS.md" "my codex text"
+  chmod 500 "$home/.codex"
+  install
+  chmod 700 "$home/.codex"
+  [ "$status" != 0 ] || die "exit 0: $out"
+  says "Could not change $home/.codex/AGENTS.md"
+  text_is "$home/.codex/AGENTS.md" "my codex text"
+  install_ok
+  installed
+}
+
+# The address a person really uses. This installs main, not this checkout.
+case_default_source() {
+  install_ok JDSTACK_SOURCE=
+  for place in .claude/rules/operator.md .codex/AGENTS.md .gemini/config/AGENTS.md; do
+    grep -q "^# Operator rules" "$home/$place" || die "$place is not the rule"
+  done
 }
 
 case_codex_override() {

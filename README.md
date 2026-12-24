@@ -20,6 +20,8 @@ It works on macOS and Linux and needs `git` and Node.js 22.20 or newer. Then ope
 - Every repo and bot uses that one copy. Do not add a jdstack copy, a lock entry or an install hook to a repo or a bot.
 - A shared repo carries one line in its `AGENTS.md`: if `~/.agents/skills/poteto-mode/SKILL.md` or `~/.agents/skills/orca-harness/rules/operator.md` is missing, stop and give the person https://github.com/JoanDuarte/jdstack#install.
 
+To see later whether a computer still runs one jdstack and one rule, run [`~/.agents/skills/orca-harness/scripts/weekly-check`](./skills/orca-harness/scripts/weekly-check). It needs `python3`, uses no model and prints nothing when all is well.
+
 See the harness adapters for tool and path mappings:
 - [Claude Code adapter](./docs/harness/claude-code.md)
 - [Antigravity adapter](./docs/harness/antigravity.md)

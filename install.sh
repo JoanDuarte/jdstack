@@ -41,9 +41,8 @@ save_own_skill() {
 }
 
 relink() {
-  rm -rf "$1"
-  mkdir -p "${1%/*}"
-  ln -s "$2" "$1"
+  { rm -rf "$1" && mkdir -p "${1%/*}" && ln -s "$2" "$1"; } 2>/dev/null ||
+    fail "Could not change $1, because it or its folder is locked. Unlock it and run this command again to finish."
 }
 
 # Makes $1 a link to $2. Whatever else was there is saved first.
