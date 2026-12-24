@@ -288,8 +288,15 @@ def _():
     git(SHOP, "rm", "-q", "src/one.py")
     git(SHOP, "commit", "-qm", "chore: drop one")
     call = lambda text: ("Bash", {"command": text})
-    claude("texts", SHOP, call("git commit -m change"), call("git commit -m 'chore: drop one'"), call("git log -1 # the last commit\ngh pr create --title 'feat: add one'"), start=time.time() - 1)
+    claude("texts", SHOP, call("git commit -m change"), call("git commit -m 'chore: drop one'"), call("git log -1 # the last commit\ngh pr create --title 'feat: add one'"), start=time.time() - 60)
     claude("weeks", SHOP, EDIT, start=time.time() - 20 * 86400)
+@case("6 committed only text, and days later someone else's code commit has a subject that its command contains")
+def _():
+    commit(SHOP, "docs/a.md", "a\n")
+    claude("days", SHOP, ("Bash", {"command": "git commit -m 'docs: add a screenshot'"}), start=time.time() - 2 * 86400)
+    write(SHOP + "/src/one.py", "x = 1\n")
+    git(SHOP, "add", "-A")
+    git(SHOP, "commit", "-qm", "screenshot")
 @case("6 prompts name the method, nobody opens it", ["3 sessions", "poteto-mode", "named1", "named2", "named3"])
 def _():
     text = "Read ~/.agents/skills/poteto-mode/worker.md. A load says 'Base directory for this skill: /x/skills/poteto-mode'."
