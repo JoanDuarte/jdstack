@@ -41,7 +41,7 @@ Install with the command in the [README](../../README.md#install). Type a skill 
 | Cursor | Antigravity |
 | --- | --- |
 | `auto` or `inherit-parent` | `Model: "inherit"`, or omit `Model`. |
-| Frontier code, judgment, and prose (`claude-opus-*`, `claude-fable-*`, `gemini-4-neon-xhigh`) | `Model: "inherit"` when the parent runs a frontier model, or `Model: "pro"`. |
+| Frontier code, judgment, and prose (`opus <effort>`, `claude-opus-*`, `claude-fable-*`, `gemini-4-neon-xhigh`) | `Model: "inherit"` when the parent runs a frontier model, or `Model: "pro"`. |
 | Fast or lightweight sweeps, such as transcript slicing | `Model: "flash"` or `Model: "flash_lite"`. |
 | The `pstack-models.mdc` rule, `~/.cursor/rules/pstack-models.mdc` | `~/.agents/pstack-models.md`. Read it at task start if it exists. Map each listed model to an Antigravity tier with the rows above. |
 

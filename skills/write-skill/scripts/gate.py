@@ -211,7 +211,7 @@ def main() -> int:
     ap.add_argument("--freeze", action="store_true")
     ap.add_argument("--held-out", action="store_true", help="with --freeze: new cases all go to test")
     ap.add_argument("--against", type=pathlib.Path, help="older SKILL.md to compare against")
-    ap.add_argument("--model", default="claude-opus-5-5")
+    ap.add_argument("--model", default="opus")
     ap.add_argument("--judge-model", default="claude-sonnet-5-5")
     ap.add_argument("--runs", type=int, default=3)
     ap.add_argument("--keep-temp", action="store_true", help="keep run traces to audit them")
