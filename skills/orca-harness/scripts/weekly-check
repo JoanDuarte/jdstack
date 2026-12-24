@@ -109,7 +109,7 @@ if unreachable:
 # 3. No second copy of jdstack. 4. No text names a path or a bot that does not exist.
 COPY = re.compile(r"((?:.*/)?skills/([^/]+))(?:/SKILL\.md)?$")
 ABSOLUTE = re.compile(r"(?<![\w/.:~}-])(?:~|%s)/[^\s`\"'()|,;]*" % re.escape(HOME))
-RELATIVE = re.compile(r"`([\w.-][^`\s:/]*/[^`\s]*)`")
+RELATIVE = re.compile(r"`([\w.-][^`\s:/]*/[^`\s]*\.md)\b[^`\s]*`")  # only .md: code files are often named as examples
 PLACEHOLDER = re.compile(r"[<>*{}$\[\]?]|\.\.\.|…|YYYY")
 BOT = re.compile(r"(?<![\w-])bot:([^\W_][^\n\"'`]*)")
 bot_names = "|".join(re.escape(b[key]) for b in bots for key in ("name", "id"))

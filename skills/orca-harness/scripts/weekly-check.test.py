@@ -107,7 +107,7 @@ def build():
     git(SHOP, "remote", "add", "origin", WORLD + "/shop.git")
     write(SHOP + "/.gitignore", "dist/\n")
     write(SHOP + "/.agents/skills/refunds/SKILL.md", "# refunds, the repo's own skill\n")
-    commit(SHOP, "AGENTS.md", "Read `src/app.py:12`, `src/<name>.py`, `src/*.py`, `feature/x`, https://example.com/~/x and `~/orca/projects/shop/dist/out.js`.\n"
+    commit(SHOP, "AGENTS.md", "Read `src/app.py:12`, `src/other.ts`, `src/<name>.py`, `src/*.py`, `feature/x`, https://example.com/~/x and `~/orca/projects/shop/dist/out.js`.\n"
            "Settings are in `~/Library/Application Support/orca`. Ask bot:Night Watch, or any bot:<name>.\n")
     write(NOTES + "/CLAUDE.md", "Notes. Run `skills/tidy/run.sh`.\n")
     write(NOTES + "/skills/tidy/SKILL.md", "# tidy\n")
@@ -202,12 +202,12 @@ def _(): commit(SHOP, "skills-lock.json", '{"skills": {"recall": {"source": "som
 def _(): write(BOT + "/skills/recall/SKILL.md", "copy\n")
 
 # 4. names of things that do not exist
-@case("4 dead relative path in a repo", ["shop/AGENTS.md", "src/gone.py"])
-def _(): commit(SHOP, "AGENTS.md", "Read `src/gone.py`.\n")
+@case("4 dead relative path in a repo", ["shop/AGENTS.md", "src/gone.md"])
+def _(): commit(SHOP, "AGENTS.md", "Read `src/gone.md`.\n")
 @case("4 dead home path in a folder repo", ["notes/CLAUDE.md", "~/notes/gone.md"])
 def _(): append(NOTES + "/CLAUDE.md", "See ~/notes/gone.md.\n")
-@case("4 dead relative path in a folder repo", ["notes/CLAUDE.md", "skills/tidy/gone.sh"])
-def _(): append(NOTES + "/CLAUDE.md", "See `skills/tidy/gone.sh`.\n")
+@case("4 dead relative path in a folder repo", ["notes/CLAUDE.md", "skills/tidy/gone.md"])
+def _(): append(NOTES + "/CLAUDE.md", "See `skills/tidy/gone.md`.\n")
 @case("4 dead full path in a bot skill", ["Night Watch", "patrol", HOME + "/gone"])
 def _(): append(BOT + "/skills/patrol/SKILL.md", f"Run {HOME}/gone/run.sh now.\n")
 @case("4 dead bot in a memory", ["Night Watch", "MEMORY.md", "bot:Ghost"])
