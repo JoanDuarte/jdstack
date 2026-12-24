@@ -82,6 +82,7 @@ CAT = 'await tools.exec_command({cmd:"cat ~/.agents/skills/poteto-mode/worker.md
 
 
 def build():
+    ENV["GIT_AUTHOR_DATE"] = ENV["GIT_COMMITTER_DATE"] = f"{int(time.time()) - 86400} +0000"  # no session of a case made these commits
     for name in ("poteto-mode", "recall"):
         write(f"{SOURCE}/skills/{name}/SKILL.md", f"# {name}\n")
     write(SOURCE + "/skills/poteto-mode/worker.md", "worker\n")
@@ -127,6 +128,7 @@ def build():
     os.chmod(WORLD + "/bin/orca", 0o755)
     normal_week()
     os.symlink(HOME + "/.claude/projects", f"{HOME}/{profile}/projects")
+    del ENV["GIT_AUTHOR_DATE"], ENV["GIT_COMMITTER_DATE"]
 
 def normal_week(skills=10000, rule=RULE_TEXT):
     claude("shop1", SHOP, OPEN, EDIT, skills=skills, rule=rule)

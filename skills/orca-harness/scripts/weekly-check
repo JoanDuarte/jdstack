@@ -224,8 +224,9 @@ def scan(path):
                 files_edited = [os.path.normpath(os.path.join(cwd, f)) for f in EDITS.findall(call)]
                 if now > stamp(WEEK_AGO):  # an old session that was opened again this week is not news
                     edited = edited or any(owner(f, code) and is_code(f) for f in files_edited)
-                    # Code written through the shell shows in what the session committed: same subject, not before the call.
-                    edited = edited or bool(COMMITS.search(call)) and any(at >= now and subject in call for at, subject in commits)
+                    # Code written through the shell shows in what the session committed: same subject, at most 10 minutes after the call.
+                    limit = (datetime.datetime.fromisoformat(now) + datetime.timedelta(minutes=10)).isoformat()
+                    edited = edited or bool(COMMITS.search(call)) and any(now <= at <= limit and subject in call for at, subject in commits)
             opened = opened or bool(record.get("isMeta") and SKILL_LOAD.search(line))
         except (ValueError, KeyError, TypeError, AttributeError):  # a line half written, or of a shape that says nothing here
             continue
