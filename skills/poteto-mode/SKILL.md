@@ -75,7 +75,7 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 **Just do it.** Use any MCP tool. Reversible work inside the operator's own tools (ticket updates, evals, review verdicts on the operator's PRs) proceeds without asking.
 
-**Always pause** for irreversible writes (force-push to shared branches, deploys, data deletion), for spending money, and for anything sent to another person in the operator's name, such as team chat, mail, or a customer message.
+**Always pause** for a force-push to a shared branch and for the four actions in [`operator.md`](../orca-harness/rules/operator.md).
 
 **Session overrides:** "Don't stop" / "going to bed" / "run until done" / "be fully autonomous" → keep going.
 
