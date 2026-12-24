@@ -13,6 +13,7 @@ Checks, from the repo root:
 cmp docs/harness/claude-code.md skills/orca-harness/references/claude-code.md
 awk 'END { exit (NR > 25) }' < skills/orca-harness/rules/operator.md
 python3 mirror-assets/codex-policy.py --check
+python3 skills/orca-harness/scripts/weekly-check.test.py
 bash install.test.sh   # uses throwaway homes and the network
 ```
 

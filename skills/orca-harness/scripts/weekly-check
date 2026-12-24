@@ -1,0 +1,276 @@
+#!/usr/bin/env python3
+"""Once a week: does this computer still run one jdstack and one rule? No model, no list kept by hand.
+Silent and exit 0 when all is well; else one line per problem and exit 1.
+Writes only ~/.agents/.weekly-check.json (sizes of last week) and a temp folder, and runs git fetch in the repos."""
+import collections, datetime, glob, json, os, re, subprocess, sys, tempfile, time
+from concurrent.futures import ThreadPoolExecutor
+
+HOME = os.path.expanduser("~")
+SOURCE = os.environ.get("JDSTACK_SOURCE", "https://github.com/JoanDuarte/jdstack.git")
+INSTALL = "run the install command from https://github.com/JoanDuarte/jdstack#install"
+RULE = "~/.agents/skills/orca-harness/rules/operator.md"
+STATE = HOME + "/.agents/.weekly-check.json"
+WEEK_AGO = time.time() - 7 * 86400
+problems = []
+pool = ThreadPoolExecutor(8)
+
+def run(*command):
+    """What the command printed, or None if it failed."""
+    try:
+        done = subprocess.run(command, capture_output=True, text=True, errors="replace", timeout=45, env=dict(os.environ, GIT_TERMINAL_PROMPT="0"))
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return done.stdout if done.returncode == 0 else None
+
+def read(path):
+    path = path.replace("~", HOME, 1)
+    return open(path, encoding="utf-8", errors="replace").read() if os.path.isfile(path) else ""
+
+def parse(text, key):
+    try:
+        return json.loads(text)[key]
+    except (TypeError, ValueError, KeyError):
+        return None
+
+def short(path): return path.replace(HOME, "~", 1)
+def flat(text): return " ".join(text.split())
+def stamp(seconds): return time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(seconds))
+def some(items): return ", ".join(sorted(items)[:3]) + (", ..." if len(items) > 3 else "")
+def from_jdstack(lock):
+    skills = parse(lock, "skills")
+    return {name for name, entry in skills.items() if "jdstack" in str(entry)} if isinstance(skills, dict) else set()
+
+# 1. Installed skills equal jdstack's main.
+def files(folder):
+    paths = glob.glob(folder + "/**", recursive=True)
+    return {p[len(folder):]: open(p, "rb").read() for p in paths if os.path.isfile(p) and not re.search("/(node_modules|__pycache__)/", p)}
+
+locked = from_jdstack(read("~/.agents/.skill-lock.json"))
+with tempfile.TemporaryDirectory() as temp:
+    if run("git", "clone", "-q", "--depth", "1", "--branch", "main", SOURCE, temp + "/main") is None:
+        problems.append("could not check the installed skills: jdstack did not download. Check the internet connection and run this again")
+        names = locked
+    else:
+        names = set(os.listdir(temp + "/main/skills"))
+        changed = [n for n in names if files(f"{temp}/main/skills/{n}") != files(f"{HOME}/.agents/skills/{n}")]
+        if changed:
+            problems.append(f"{len(changed)} installed skills are not the ones in jdstack ({some(changed)}): {INSTALL}")
+        for name in sorted(locked - names):
+            problems.append(f"jdstack no longer has the skill {name}, but it is still installed: {INSTALL}")
+
+# 2. Every tool loads the rule (its real sessions are looked at below). 5. Auto-memory is off.
+rule = flat(read(RULE))
+for path in ("~/.claude/rules/operator.md", "~/.codex/AGENTS.md", "~/.gemini/config/AGENTS.md"):
+    if flat(read(path)) != rule:
+        problems.append(f"{path} is not the shared rule: {INSTALL}. It saves a copy of what is there now")
+if read("~/.codex/AGENTS.override.md").strip():
+    problems.append("~/.codex/AGENTS.override.md hides the shared rule from Codex: delete that file")
+for folder in [HOME + "/.claude"] + glob.glob(HOME + "/Library/Application Support/orca/claude-profiles/*/home"):
+    if not re.search(r'"autoMemoryEnabled":\s*false', read(folder + "/settings.json")):
+        problems.append(f'auto-memory is on: add "autoMemoryEnabled": false to {short(folder)}/settings.json')
+
+# The repos and bots of this computer. A place is (label, folder, files, read one file, does this path exist).
+answers = list(pool.map(lambda kind: parse(run("orca", kind, "list", "--json"), "result"), ("repo", "bot", "automations")))
+if None in answers:
+    problems.append("could not check all repos, bots and automations: Orca did not answer. Open Orca and run this again")
+repos, bots, automations = [(answer or {}).get(key, []) for answer, key in zip(answers, ("repos", "bots", "automations"))]
+homes = {folder[:-1]: "bot " + (parse(read(folder + "bot.json"), "name") or folder) for folder in glob.glob(HOME + "/.orca/bots/*/")}
+code = {folder: r["displayName"] for r in repos for folder in
+        (r["path"], f"{HOME}/orca/workspaces/{r['displayName']}", f"{HOME}/orca/workspaces/{os.path.basename(r['path'])}")}
+known = {**code, **homes}
+unreachable, local = [], collections.defaultdict(set)
+COPY = re.compile(r"((?:.*/)?skills/([^/]+))(?:/SKILL\.md)?$")
+
+def owner(path, folders):
+    """The folder of `folders` that holds the path."""
+    return max((f for f in folders if (path + "/").startswith(f + "/")), key=len, default=None)
+
+def on_disk(label, root):
+    real = os.path.realpath(root) + "/"
+    patterns = ("*.md", "skills-lock.json", "skills/**/*.md", ".*/skills/*/SKILL.md")
+    found = {os.path.realpath(p) for pattern in patterns for p in glob.glob(f"{root}/{pattern}", recursive=True) if "/node_modules/" not in p}
+    inside = sorted(p[len(real):] for p in found if p.startswith(real))  # a link to the installed skills is no copy
+    return label, root, inside, lambda file: read(f"{root}/{file}"), lambda name: os.path.exists(f"{root}/{name}")
+
+def in_git(label, root):
+    """The repo as its default branch is on the server, plus the copies that only a checkout of this computer has."""
+    git = lambda *command: run("git", "-C", root, *command)
+    remotes = git("remote")
+    if remotes is None or "origin" in remotes.split() and git("fetch", "-q", "origin") is None:
+        unreachable.append(label)
+    branch = next(filter(None, (git("rev-parse", "-q", "--verify", b) for b in ("origin/HEAD", "origin/main", "origin/master", "HEAD"))), "HEAD").strip()
+    tree = (git("ls-tree", "-rz", "--name-only", branch) or "").split("\0")[:-1]
+    def exists(name):  # the last test: inside a link or a submodule, which git lists as one file
+        return any(f == name or f.startswith(name + "/") or name.startswith(f + "/") for f in tree)
+    get = lambda file: git("show", f"{branch}:{file}") or ""
+    for folder in re.findall("^worktree (.+)", git("worktree", "list", "--porcelain") or "", re.M):
+        # What the checkout got from the default branch is judged there: an old branch loses it when it is updated.
+        base = (run("git", "-C", folder, "merge-base", "HEAD", branch) or "").strip()
+        old = set((base and git("ls-tree", "-rz", "--name-only", base) or "").split("\0"))
+        old_lock = base and "skills-lock.json" in old and from_jdstack(git("show", base + ":skills-lock.json"))
+        _, _, here, read_here, _ = on_disk(label, folder)
+        local[label] |= {short(f"{folder}/{m[1]}") for m in map(COPY.match, set(here) - old) if m and m[2] in names}
+        if from_jdstack(read_here("skills-lock.json")) and not old_lock:
+            local[label].add(short(folder + "/skills-lock.json"))
+    return label, root, tree, get, exists
+
+places = list(pool.map(lambda r: (in_git if r["kind"] == "git" else on_disk)(r["displayName"], r["path"]), repos))
+places += [on_disk(label, root) for root, label in homes.items()]
+if unreachable:
+    problems.append(f"could not check the latest version of {', '.join(unreachable)}: git fetch failed. Open that repo in Orca and see if it still exists")
+
+# 3. No second copy of jdstack. 4. No text names a path or a bot that does not exist.
+ABSOLUTE = re.compile(r"(?<![\w/.:~}-])(?:~|%s)/[^\s`\"'()|,;]*" % re.escape(HOME))
+RELATIVE = re.compile(r"(?:`|\]\(|(?<!\S)@)([\w.-][^`\s:()]*/[^`\s()]*\.md)\b")  # only .md: code files are often named as examples
+PLACEHOLDER = re.compile(r"[<>*{}$\[\]?]|\.\.\.|…|YYYY")
+BOT = re.compile(r"(?<![\w-])bot:(?=([^\W_][^\n\"'`]*))")
+bot_names = "|".join(re.escape(b[key]) for b in bots for key in ("name", "id"))
+
+def check_text(where, text, root=HOME, exists=None):
+    dead = []
+    for token in sorted(set(ABSOLUTE.findall(text) + (RELATIVE.findall(text) if exists else []))):
+        name = os.path.normpath(re.sub(r"(:\d.*|#.*)$", "", token).rstrip(".:\\"))
+        path = os.path.join(root, name.replace("~", HOME, 1))
+        if token[0] in "~/":
+            fine = os.path.exists(path) or glob.glob(glob.escape(path) + " *")  # a name with a space was cut at the space
+        else:
+            fine = exists(name) or not exists(name.split("/")[0])  # without its first folder it is a branch or a package
+        repo = owner(path, code)
+        if not (fine or PLACEHOLDER.search(token) or repo and run("git", "-C", repo, "check-ignore", path + "/")):
+            dead.append(name)
+    dead += ["bot:" + re.split(r"[\s.,;:)]", rest)[0] for rest in BOT.findall(text) if bots and not re.match(rf"(?:{bot_names})(?!\w)", rest, re.I)]
+    problems.extend(f"{where} names {name}, which does not exist: correct or delete that mention" for name in dead)
+
+for label, root, tree, get, exists in places:
+    copies = {m[1] for m in map(COPY.match, tree) if m and m[2] in names}
+    copies |= {f for f in tree if os.path.basename(f) == "skills-lock.json" and from_jdstack(get(f))}
+    copies = copies or local[label]
+    if copies and label != "jdstack":
+        problems.append(f"{label} has a copy of a jdstack skill ({some(copies)}): delete it there, one install serves every repo and bot. If it is a skill of its own, rename it")
+    for file in tree:
+        if root in homes and (file in ("SOUL.md", "MEMORY.md") or file.startswith("skills/") and file.endswith(".md")):
+            check_text(f"{label}/{file}", get(file))
+        elif root in code and file in ("AGENTS.md", "CLAUDE.md"):
+            check_text(f"{label}/{file}", get(file), root, exists)
+for automation in automations:
+    check_text(f"the automation {automation['name']}", automation.get("prompt") or "")
+for path in (RULE, "~/.claude/CLAUDE.md"):
+    check_text(path, read(path))
+
+# One reading of each session of the week, for the rule (2), the method (6) and the size (7).
+METHOD = r"poteto-mode/(?:SKILL|worker)\.md"
+READS = r"\b(?:cat|sed|head|tail|nl|less|bat|git show)\b(?:(?!\\n)[^;|&\n])*"
+OPENS = re.compile(READS + METHOD + r"|\bcd [^;|&\n]*poteto-mode\W+" + READS + r"(?:SKILL|worker)\.md")
+SKILL_LOAD = re.compile(rb'"Base directory for this skill: [^"\\]*/poteto-mode\b')
+EDITS = re.compile(r"\*\*\* (?:Update|Add) File: ([^\n\\\"]+)")
+COMMITS = re.compile(r"""\bgit\s+(?:-[Cc]\s+(?:\\?["'][^"']*["']|\S+)\s+|-\S+\s+)*commit\b""")
+WORTH_PARSING = re.compile(rb'"(?:Edit|Write)"|\bcommit\b|poteto-mode|\*\*\* (?:Update|Add) File')
+CLAUDE_CALLS = {"Edit": "*** Update File: {file_path}", "Write": "*** Update File: {file_path}", "Read": "cat {file_path}", "Bash": "{command}"}
+CLAUDE_LISTS = {"skill_listing": "the skill list", "deferred_tools_delta": "the tool list", "agent_listing_delta": "the agent list"}
+# Codex's own texts, such as "<permissions instructions>", do not match: they change with the mode, not with what the owner wrote.
+CODEX_BLOCK = re.compile(r"\s*(# AGENTS\.md instructions|<\w*(?:instructions|tools|plugins|context)>)")
+
+def loaded(record, content):
+    """The (name, text) blocks that a record adds before the first message."""
+    a = record.get("attachment") or {}
+    if a.get("type") == "instructions":
+        return [(f["path"], f["content"]) for f in a["files"]]
+    if a.get("type") == "mcp_instructions_delta":
+        return [("the MCP server " + name, text) for name, text in zip(a["addedNames"], a["addedBlocks"])]
+    if a.get("type") in CLAUDE_LISTS:
+        return [(CLAUDE_LISTS[a["type"]], a.get("content") or "".join(a["addedLines"]))]
+    return [(m[1], m.string) for m in (CODEX_BLOCK.match(c.get("text") or "") for c in content) if m]
+
+def is_code(path): return not path.endswith((".md", ".txt", ".json", ".csv"))
+
+def code_commits(repo):
+    """(author time, subject) of each commit of the week that added or changed code, on any branch."""
+    log = run("git", "-C", repo, "log", "--all", "--no-merges", "--since=8.days", "--diff-filter=AMR", "--name-only", "--format=%x00%at %s") or ""
+    entries = [entry.strip().split("\n") for entry in log.split("\0")[1:]]
+    return [(stamp(int(e[0].split(" ", 1)[0])), e[0].partition(" ")[2]) for e in entries if any(f and is_code(f) for f in e[1:])]
+
+# A registered folder may hold clones, one or two levels down.
+clones = {r["path"] for r in repos} | {os.path.dirname(g) for f in code for depth in ("", "/*", "/*/*") for g in glob.glob(glob.escape(f) + depth + "/.git") if os.path.isdir(g)}
+commits = sorted({c for found in pool.map(code_commits, clones) for c in found if c[1]})
+
+def scan(path):
+    """What one session file says, or None if it ran outside the repos and bots or never got an answer."""
+    codex, cwd, start, blocks, answered, edited, opened = "/.codex/" in path, "", "", {}, False, False, False
+    tool = "Codex" if codex else "Claude"
+    for line in open(path, "rb"):
+        if answered and (opened or not WORTH_PARSING.search(line)):
+            continue
+        try:
+            record = json.loads(line)
+            record.update(record.get("payload") or {})  # Codex wraps its records
+            message = record.get("message") or record
+            content = message["content"] if isinstance(message.get("content"), list) else []
+            role = message.get("role")
+            cwd, start = cwd or record.get("cwd") or "", start or (record.get("timestamp") or "")[:19]
+            if cwd and not owner(cwd, known):
+                return None
+            place = f"{tool} in {known[owner(cwd, known)]}" if cwd else ""
+            answered = answered or role == "assistant"
+            if not answered and (record["type"] == "attachment" or codex):
+                for name, text in loaded(record, content):
+                    own = owner(name, known) or name.startswith("#")  # a file of this repo or bot, not of the whole computer
+                    blocks[place if own else tool + " everywhere", short(name.replace(cwd + "/", ""))] = text
+            calls = [CLAUDE_CALLS.get(c.get("name"), "").format(**c["input"]) for c in content if c.get("type") == "tool_use"]
+            if record["type"] in ("custom_tool_call", "function_call"):
+                calls = [record.get("input") or record.get("arguments") or ""]
+            now = (record.get("timestamp") or "")[:19]
+            for call in calls:
+                opened = opened or bool(OPENS.search(call))
+                files_edited = [os.path.normpath(os.path.join(cwd, f)) for f in EDITS.findall(call)]
+                if now > stamp(WEEK_AGO):  # an old session that was opened again this week is not news
+                    edited = edited or any(owner(f, code) and is_code(f) for f in files_edited)
+                    # Code written through the shell shows in what the session committed: same subject, not before the call.
+                    edited = edited or bool(COMMITS.search(call)) and any(at >= now and subject in call for at, subject in commits)
+            opened = opened or bool(record.get("isMeta") and SKILL_LOAD.search(line))
+        except (ValueError, KeyError, TypeError, AttributeError):  # a line half written, or of a shape that says nothing here
+            continue
+    if not (cwd and answered):
+        return None
+    return {"place": place, "id": os.path.basename(path)[:-6][-36:], "start": start, "wild": edited and not opened,
+            "ruled": rule in flat(" ".join(blocks.values())), "sizes": {name: len(text) for name, text in blocks.items()}}
+
+logs = [HOME + "/.claude/projects/*/*.jsonl", HOME + "/.codex/sessions/*/*/*/rollout-*.jsonl", HOME + "/Library/Application Support/orca/claude-profiles/*/home/projects/*/*.jsonl"]
+recent = {os.path.realpath(p) for pattern in logs for p in glob.glob(pattern) if os.path.isfile(p) and os.path.getmtime(p) > WEEK_AGO}
+sessions = [s for s in pool.map(scan, sorted(recent)) if s]
+rule_since = stamp(os.path.getmtime(RULE.replace("~", HOME))) if rule else ""
+for found, what in (([s for s in sessions if s["start"] > rule_since and not s["ruled"]], f"did not load {RULE}: ask an agent why"),
+                    ([s for s in sessions if s["wild"]], "changed code without opening poteto-mode: ask an agent to review those changes")):
+    if found:
+        problems.append(f"{len(found)} session{'s' * (len(found) > 1)} this week ({some([s['place'] + ' ' + s['id'] for s in found])}) {what}")
+
+# 7. Size of what is loaded before the first message: what the whole computer loads, and the files of each repo and bot.
+# "base" is what a week is compared with, "last" is what was measured last. Once a week "last" becomes the base of a place
+# if it was smaller, or if it raised an alarm; slow growth keeps the old base.
+def total(sizes): return sum(sizes.values())
+def alarm(now, before): return total(now) > max(total(before) * 1.1, total(before) + 1000)
+
+date, base, last = [parse(read(STATE), key) for key in ("date", "base", "last")]
+base, last, today = base or {}, last or {}, datetime.date.today()
+if not date or (today - datetime.date.fromisoformat(date)).days >= 6:
+    date = str(today)
+    base = {**last, **{p: old for p, old in base.items() if p in last and total(old) <= total(last[p]) and not alarm(last[p], old)}}
+week = {}
+for session in sessions:
+    for (place, name), size in session["sizes"].items() if session["start"] > stamp(WEEK_AGO) else []:
+        sizes = week.setdefault(place, {})
+        sizes[name] = max(size, sizes.get(name, 0))  # the largest, because a session may start before every MCP server answers
+for root, label in homes.items():  # Orca hands these two to the bot, so its sessions do not record them as files
+    week[label] = {file: len(read(f"{root}/{file}")) for file in ("SOUL.md", "MEMORY.md")}
+for place, now in sorted(week.items()):
+    last[place] = now
+    before = base.setdefault(place, now)
+    if alarm(now, before):
+        grew = max(now, key=lambda name: now[name] - before.get(name, 0))
+        problems.append(f"{place} loads {total(now):,} characters before the first message, it was {total(before):,}. What grew most is {grew}, from {before.get(grew, 0):,} to {now[grew]:,}: shorten it or turn it off")
+os.makedirs(os.path.dirname(STATE), exist_ok=True)
+with open(STATE, "w") as file:
+    json.dump({"date": date, "base": base, "last": last}, file)
+
+if problems:
+    print("\n".join(problems))
+    sys.exit(1)

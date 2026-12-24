@@ -27,3 +27,5 @@ jobs:
           }
       - name: install.sh sets up an empty home and keeps a person's own files
         run: bash install.test.sh
+      - name: weekly-check finds each planted fault and stays silent on a clean home
+        run: python3 skills/orca-harness/scripts/weekly-check.test.py
