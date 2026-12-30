@@ -84,7 +84,7 @@ transcript_dirs() {
 # List files that contain any of the given fixed strings. Falls back to grep:
 # without it, a missing rg looks like "no recent chats" and marks an in-use
 # worktree safe.
-if command -v rg >/dev/null 2>&1; then chat_search=(rg -lF); else chat_search=(grep -rlF); fi
+if command -v rg >/dev/null 2>&1; then chat_search=(rg -lF --no-ignore --hidden); else chat_search=(grep -rlF); fi
 now=$(date +%s)
 
 echo "# base: $base"
