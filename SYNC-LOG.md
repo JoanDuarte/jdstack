@@ -4,6 +4,7 @@ Each sync with [`cursor/plugins/pstack`](https://github.com/cursor/plugins/tree/
 
 | Date | Upstream | Result |
 |---|---|---|
+| 2026-12-30 | 0.15.51 @ `aa9d1df` | No upstream change. Compared with `backnotprop/pstack` @ `dc8edf6`, its commits since 2026-12-14. Took two: `worktree-audit.sh` no longer marks a worktree in use as `safe` when `rg` is missing or the path has characters such as `+` (cursor/plugins#1581, #1605), and the Harness section names the todolist tool of each harness, with `update_focus` for Antigravity (their #36). Added here: the Codex and OpenCode tool names, and `rg` flags so that an ignore file cannot hide a chat. Already here: `setup-pstack` values and `poteto-agent` without a model (their #32, #33), and the Models bullet (their `177a8c0`). Left out: Hermes Agent (their #34), because `install.sh` does not install into Hermes, and their README and sync log. |
 | 2026-12-14 | 0.15.51 @ `aa9d1df` | No upstream change since the 0.15.51 sync. No new issues or PRs. #25 not cut down yet (last activity 12-03); #18 still a draft; watched upstream PRs unchanged. |
 | 2026-12-13 | 0.15.51 @ `aa9d1df` | No upstream change since the 0.15.51 sync. No new issues or PRs. #25 not cut down yet (last activity 12-03); #18 still a draft; watched upstream PRs unchanged. |
 | 2026-12-12 | 0.15.51 @ `aa9d1df` | No upstream change since the 0.15.51 sync. No new issues or PRs. #25 not cut down yet (last activity 12-03); #18 still a draft; watched upstream PRs unchanged. |
