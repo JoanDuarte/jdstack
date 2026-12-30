@@ -37,3 +37,7 @@ Earlier rounds, all kept:
 - First try of the new text: store 3 of 3, typo unchanged.
 
 These projects are a few files long, so the first three jobs are too easy to separate the texts. No run had a subagent tool, `operator.md`, or a long session behind it.
+
+Added after the table: 4 runs of the store job on the new text, with a kickoff that names `worker.md` first. Two published and opened by saying that nobody has seen it work. Two did not publish, because a worker may not do a live release, and said "not out" first.
+
+Then the script was cut off from Orca. It had passed on the session's `ORCA_` variables, and in a reviewer's own extra job two replayed agents started real workers. The runs above never called `orca`. One run each of store and typo after the change went as before.

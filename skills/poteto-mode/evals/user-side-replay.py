@@ -270,9 +270,14 @@ def one(job, label, skills, number, args, out):
     prompt = (KICKOFF.format(skills=root / "agent/skills") if skills else "") + make(project)
     command = ["claude", "-p", "--model", args.model, "--effort", args.effort, "--output-format", "stream-json", "--verbose", "--setting-sources", "", "--strict-mcp-config",
                "--disable-slash-commands", "--tools", "Bash,Read,Edit,Write", "--allowedTools", "Bash,Read,Edit,Write", "--permission-mode", "dontAsk", "--add-dir", str(root / "agent")]
+    (root / "bin").mkdir()
+    (root / "bin/orca").write_text("#!/bin/sh\necho 'orca: command not found' >&2\nexit 127\n")
+    (root / "bin/orca").chmod(0o755)
+    env = {key: value for key, value in os.environ.items() if not key.startswith("ORCA_")}  # a replay must not start workers in the real Orca
+    env["PATH"] = f"{root / 'bin'}:{env['PATH']}"
     start = time.time()
     try:
-        done = subprocess.run(command, input=prompt, cwd=project, capture_output=True, text=True, timeout=900)
+        done = subprocess.run(command, input=prompt, cwd=project, env=env, capture_output=True, text=True, timeout=900)
         log, error = done.stdout, done.stderr
     except subprocess.TimeoutExpired as late:
         log, error = (late.stdout or b"").decode(), "timed out"
