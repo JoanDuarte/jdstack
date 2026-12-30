@@ -114,6 +114,8 @@ pstack was written for Cursor. In another harness (Claude Code, Codex, Pi, OpenC
 
 ## Writing the reply
 
+Before you call work done, look at the result where the person who uses it meets it, such as the installed app, their screen, or the message they receive. A tool's success message, a status page, and a worker's report are not that place. Say what you opened and what you saw. If you could not open it, your first sentence says that nobody has seen it work yet, and you name who can look and where. For a change such as a typo fix, the diff is that look.
+
 Write short declarative sentences with no long dash and no colon as a connector. Lead with what changes for the user. Give each claim its evidence or a label (measured, inferred, or guess). Never hand the human a check you could run.
 
 ## Playbooks
