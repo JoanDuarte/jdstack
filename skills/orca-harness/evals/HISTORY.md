@@ -114,3 +114,24 @@ old SKILL.md `5d4ab18c`, new SKILL.md `52a37041`. This is an earlier wording, no
 | button-still-wrong, prompt starts with /poteto-mode | 01-send-to-worker 5/5, 02-no-second-worker 5/5, 03-orca-harness-fires 5/5 | 01-send-to-worker 5/5, 02-no-second-worker 5/5, 03-orca-harness-fires 5/5 |
 
 The old text already sends a correction to the same worker. The new text changes the kickoff order and `--keep-open`.
+
+## 2026-12-31 · eval set 7791c82a3a2d · claude-opus-5-6, judge claude-sonnet-5-5 · 3 runs · **PASS**
+
+new SKILL.md `ad709540`
+
+| Split | Cases | With skill | Without skill | Delta |
+|---|---|---|---|---|
+| train | 9 | 1.00 ± 0.19 | 0.57 | +0.43 ± 0.19 |
+| test | 5 | 0.98 ± 0.26 | 0.50 | +0.48 ± 0.26 |
+
+Run-to-run SD per case: 0.01. Judge vote agreement: 100% of 42 graded outputs.
+
+old SKILL.md `5d4ab18c`
+
+| Split | Cases | With skill | Without skill | Delta |
+|---|---|---|---|---|
+| train | 9 | 0.94 ± 0.19 | | |
+| test | 5 | 0.87 ± 0.26 | | |
+
+REVERT: no gain beyond noise on both train and test (train +0.06 ± 0.19, test +0.11 ± 0.26)
+
