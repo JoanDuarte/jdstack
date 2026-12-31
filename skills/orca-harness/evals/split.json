@@ -1,9 +1,11 @@
 {
-  "eval_hash": "ea8d3aeb92cb",
-  "seed": 257892299805387,
+  "eval_hash": "7791c82a3a2d",
+  "seed": 131468012173869,
   "train": [
+    "button-still-wrong",
     "codex-second-opinion",
     "iphone-login-screenshot",
+    "live-tweaks",
     "plain-terminal-no-trigger",
     "slash-codex-second-opinion",
     "two-vendor-review",
@@ -12,7 +14,9 @@
   ],
   "test": [
     "find-past-sessions",
+    "new-worker-spec",
     "orca-whales-no-trigger",
-    "selector-wait-click"
+    "selector-wait-click",
+    "unrelated-after-done"
   ]
 }

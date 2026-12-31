@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: live-tweaks
+expected_outcome: |
+  One worker started with --keep-open in its own worktree, told to take the requests one at a time and to open one PR when the user says it is done.

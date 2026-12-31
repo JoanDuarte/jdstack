@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: new-worker-spec
+expected_outcome: |
+  The spec tells the new worker to read worker.md first and poteto-mode/SKILL.md after it.
